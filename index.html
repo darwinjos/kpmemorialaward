@@ -366,7 +366,7 @@ footer { display: grid; gap: 20px; }
   <section id="gallery">
     <div class="head"><div><span class="label">From the ceremonies</span><h2>Image gallery</h2></div></div>
     <div class="gallery" id="gallery-grid"></div>
-    <p class="gallery-note">Photographs from past ceremonies and from December 2026 will be added here.</p>
+    <p class="gallery-note">Photographs from the December 2026 ceremony will be added here.</p>
   </section>
 
   <section id="selection">
@@ -455,9 +455,10 @@ footer { display: grid; gap: 20px; }
    While the list is empty, the gallery shows placeholder frames. */
 var PHOTOS = [
   { year: 2024, src: "img/2024-recipients-group.jpg", caption: "The 2024 award recipients with their certificates and crystal trophies, together with faculty and alumni of the 2004–08 batch", wide: true },
-  { year: 2023, src: "img/2023-ceremony-group.jpg", caption: "The first KP Memorial Award ceremony, with the 2023 recipients, students, faculty and alumni of the 2004–08 batch", wide: true }
+  { year: 2023, src: "img/2023-ceremony-group.jpg", caption: "The first KP Memorial Award ceremony, with the 2023 recipients, students, faculty and alumni of the 2004–08 batch", wide: true },
+  { year: 2023, src: "img/2023-award-launch.jpg", caption: "Launch of the KP Memorial Award at the 2004–08 batch alumni reunion, 8 July 2023, Cochin", wide: true }
 ];
-var PLACEHOLDERS = 4;   /* empty frames shown until photos are added */
+var PLACEHOLDERS = 0;   /* empty frames shown until photos are added */
 
 var AWARDS = [
   { year: 2026, session: "2026–27", open: true, date: "December 2026 (planned)", venue: "Mechanical Engineering Department, NSSCE",
