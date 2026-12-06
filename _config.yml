@@ -1,0 +1,4 @@
+# GitHub Pages: keep the NAS portal files off the public website
+exclude:
+  - portal
+  - README.md
