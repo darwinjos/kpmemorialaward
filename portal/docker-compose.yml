@@ -1,0 +1,22 @@
+# Container Manager > Project > Create, with this folder as the project path.
+services:
+  pocketbase:
+    build: .
+    container_name: kp-portal
+    restart: unless-stopped
+    ports:
+      - "8090:8090"          # home network / Tailscale only; never forward this port on the router
+    volumes:
+      - ./pb_data:/pb/pb_data              # database + uploaded files (back this up)
+      - ./pb_migrations:/pb/pb_migrations  # table definitions, applied on start
+      - ./pb_public:/pb/pb_public          # the trustee portal web page
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: kp-tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${TUNNEL_TOKEN}       # set in .env (copy .env.example)
+    depends_on:
+      - pocketbase

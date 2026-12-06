@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KP Memorial Trust · Trustee portal</title>
+<style>
+  :root { --bg:#F7F4EC; --card:#FFFDF8; --ink:#2B2F2A; --muted:#6B6F66; --hair:#DDD6C8; --sage:#4F6B58; --sage-wash:#E8EEE6; --runner:#A0583C; --gold:#B08D57; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+  header { display:flex; align-items:center; gap:16px; padding:14px 24px; background:var(--card); border-bottom:1px solid var(--hair); }
+  header h1 { font:600 18px/1.2 Georgia, serif; margin:0; flex:1; letter-spacing:.02em; }
+  header .who { color:var(--muted); font-size:13px; }
+  main { max-width:1200px; margin:0 auto; padding:20px 24px 60px; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:16px; }
+  nav button { background:none; border:1px solid transparent; padding:7px 14px; border-radius:6px; cursor:pointer; color:var(--ink); font:inherit; }
+  nav button.on { background:var(--sage-wash); border-color:var(--hair); color:var(--sage); font-weight:600; }
+  .card { background:var(--card); border:1px solid var(--hair); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
+  .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .bar h2 { margin:0; font:600 17px Georgia, serif; flex:1; }
+  .note { color:var(--muted); font-size:13px; margin:0 0 12px; }
+  button.primary, button.ghost { font:inherit; padding:7px 14px; border-radius:6px; cursor:pointer; }
+  button.primary { background:var(--sage); color:#fff; border:1px solid var(--sage); }
+  button.ghost { background:var(--card); color:var(--ink); border:1px solid var(--hair); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--hair); vertical-align:top; }
+  th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; }
+  td.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .empty { color:var(--muted); padding:18px 0; }
+  form.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:12px 16px; }
+  form.grid label { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); }
+  form.grid label.wide { grid-column:1 / -1; }
+  input, select, textarea { font:inherit; color:var(--ink); padding:7px 9px; border:1px solid var(--hair); border-radius:6px; background:#fff; }
+  textarea { min-height:90px; }
+  .actions { grid-column:1 / -1; display:flex; gap:10px; }
+  .err { color:var(--runner); font-size:14px; margin:8px 0 0; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+  .stat { background:var(--bg); border:1px solid var(--hair); border-radius:8px; padding:10px 14px; min-width:170px; }
+  .stat b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+  #login { max-width:380px; margin:12vh auto; }
+  #login form { display:flex; flex-direction:column; gap:12px; }
+  a { color:var(--sage); }
+  .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:var(--sage-wash); color:var(--sage); }
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h2 style="font:600 20px Georgia,serif;margin:0 0 4px">KP Memorial Trust</h2>
+  <p class="note">Trustee portal. Sign in with the account a managing trustee created for you.</p>
+  <form id="loginForm">
+    <input name="identity" type="email" placeholder="Email" autocomplete="username" required>
+    <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
+    <button class="primary" type="submit">Sign in</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>KP Memorial Trust · Trustee portal</h1>
+    <span class="who" id="who"></span>
+    <button class="ghost" id="logout">Sign out</button>
+  </header>
+  <main>
+    <nav id="tabs"></nav>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+"use strict";
+const API = "";
+let auth = JSON.parse(localStorage.getItem("kpAuth") || "null");
+
+const SECTIONS = {
+  ledger: {
+    label: "Accounts", collection: "ledger", sort: "-date", expand: "donor",
+    roles: ["admin", "trustee", "auditor"], write: ["admin", "trustee"], owner: "entered_by",
+    note: "Every receipt and payment. Entries can only be corrected by a managing trustee, so mistakes are fixed with a new correcting entry.",
+    columns: ["date", "direction", "category", "amount", "mode", "party_or_donor", "description", "attachment"],
+    fields: [
+      ["date", "date", { required: true }], ["direction", "select", { options: ["Receipt", "Payment"], required: true }],
+      ["category", "select", { options: ["Donation - corpus", "Donation - general", "Bank interest", "Award payment", "Certificates & event", "Registration & legal", "Audit fees", "Bank charges", "Other"], required: true }],
+      ["amount", "number", { required: true, label: "Amount (Rs)" }], ["mode", "select", { options: ["Bank transfer", "UPI", "Cheque", "Cash"] }],
+      ["donor", "relation", { from: "donors", label: "Donor (for donations)" }], ["party", "text", { label: "Paid to / received from" }],
+      ["reference", "text", { label: "Bank / UPI reference" }], ["receipt_no", "text", { label: "Receipt no." }],
+      ["description", "text", { wide: true }], ["attachment", "file", { multiple: true, label: "Bill / receipt" }],
+    ],
+  },
+  donors: {
+    label: "Donors", collection: "donors", sort: "name",
+    roles: ["admin", "trustee", "auditor"], write: ["admin", "trustee"],
+    note: "Only Indian citizens can donate. Money from OCI card holders or foreign citizens counts as a foreign contribution under FCRA, so the portal refuses them.",
+    columns: ["name", "pan", "email", "phone"],
+    fields: [
+      ["name", "text", { required: true }], ["citizenship", "select", { options: ["Indian citizen"], required: true, label: "Citizenship (confirmed)" }],
+      ["pan", "text", { label: "PAN (needed for tax receipts)", pattern: "[A-Z]{5}[0-9]{4}[A-Z]" }], ["email", "email"], ["phone", "text"],
+      ["address", "text", { wide: true }], ["notes", "text", { wide: true }],
+    ],
+  },
+  documents: {
+    label: "Documents", collection: "documents", sort: "-created",
+    roles: ["admin", "trustee", "auditor", "council"], write: ["admin", "trustee"], owner: "uploaded_by",
+    note: "Trust deed, registration papers, PAN, bank, tax registrations, audit reports and resolutions. Files are only visible to signed-in trustees.",
+    columns: ["title", "category", "issued_on", "valid_until", "files"],
+    fields: [
+      ["title", "text", { required: true }], ["category", "select", { required: true, options: ["Trust deed", "Sub-Registrar", "PAN", "Bank", "Tax registration (s.332)", "Donor approval (s.354)", "Audit & returns", "Resolution", "Award", "Other"] }],
+      ["issued_on", "date"], ["valid_until", "date"], ["files", "file", { multiple: true, required: true, wide: true }], ["notes", "text", { wide: true }],
+    ],
+  },
+  trustees: {
+    label: "Trustees", collection: "trustees", sort: "appointed_on",
+    roles: ["admin", "trustee", "auditor"], write: ["admin"],
+    note: "The register of trustees. Only a managing trustee can add or change entries.",
+    columns: ["full_name", "position", "citizenship", "country_of_residence", "appointed_on", "ceased_on", "bank_signatory", "consent_letter"],
+    fields: [
+      ["full_name", "text", { required: true }], ["position", "select", { options: ["Settlor", "Managing Trustee", "Trustee", "Treasurer", "Secretary"] }],
+      ["email", "email"], ["phone", "text"], ["pan", "text", { label: "PAN", pattern: "[A-Z]{5}[0-9]{4}[A-Z]" }],
+      ["citizenship", "select", { options: ["Indian citizen", "OCI", "Foreign citizen"] }], ["country_of_residence", "text"],
+      ["appointed_on", "date"], ["ceased_on", "date"], ["bank_signatory", "bool", { label: "Bank signatory" }],
+      ["address", "text", { wide: true }], ["consent_letter", "file", { label: "Signed consent letter" }],
+      ["id_proof", "file", { multiple: true, label: "ID proof (mask Aadhaar number)" }], ["notes", "text", { wide: true }],
+    ],
+  },
+  meetings: {
+    label: "Meetings", collection: "meetings", sort: "-date",
+    roles: ["admin", "trustee", "auditor"], write: ["admin", "trustee"],
+    note: "Minutes and resolutions of trustee meetings.",
+    columns: ["date", "kind", "title", "signed_copy"],
+    fields: [
+      ["date", "date", { required: true }], ["kind", "select", { options: ["Trustee meeting", "Annual meeting", "Council meeting", "Circular resolution"] }],
+      ["title", "text", { required: true }], ["attendees", "text", { wide: true }],
+      ["minutes", "textarea", { wide: true }], ["resolutions", "textarea", { wide: true }], ["signed_copy", "file", { multiple: true, label: "Signed copy" }],
+    ],
+  },
+  awards: {
+    label: "Awards", collection: "awards", sort: "-year",
+    roles: ["admin", "trustee", "auditor", "council"], write: ["admin", "trustee", "council"],
+    note: "Award recipients and payments, year by year.",
+    columns: ["year", "recipient", "award", "semester", "amount", "paid_on"],
+    fields: [
+      ["year", "number", { required: true }], ["recipient", "text", { required: true }],
+      ["award", "select", { options: ["High Flier", "High Runner", "Internship / mentorship"] }], ["semester", "text"],
+      ["amount", "number", { label: "Amount (Rs)" }], ["paid_on", "date"], ["notes", "text", { wide: true }],
+    ],
+  },
+};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rupees = (n) => "Rs " + Number(n || 0).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const day = (d) => (d ? String(d).slice(0, 10) : "");
+const title = (k) => k.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase());
+
+async function api(path, opts = {}) {
+  const headers = opts.headers || {};
+  if (auth) headers.Authorization = auth.token;
+  if (opts.json) { headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(opts.json); }
+  const res = await fetch(API + path, { method: opts.method || "GET", headers, body: opts.body });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { signOut(); throw new Error("Your session has ended. Please sign in again."); }
+  if (!res.ok) {
+    const fieldErrs = data.data ? Object.entries(data.data).map(([k, v]) => `${title(k)}: ${v.message}`).join("; ") : "";
+    throw new Error(fieldErrs || data.message || `Request failed (${res.status})`);
+  }
+  return data;
+}
+
+async function list(collection, sort, expand) {
+  const q = new URLSearchParams({ perPage: "500", sort });
+  if (expand) q.set("expand", expand);
+  return (await api(`/api/collections/${collection}/records?${q}`)).items;
+}
+
+let fileToken = null, fileTokenAt = 0;
+async function fileUrl(collection, rec, name) {
+  if (!fileToken || Date.now() - fileTokenAt > 90000) { fileToken = (await api("/api/files/token", { method: "POST" })).token; fileTokenAt = Date.now(); }
+  return `${API}/api/files/${collection}/${rec.id}/${encodeURIComponent(name)}?token=${fileToken}`;
+}
+
+function signOut() { auth = null; localStorage.removeItem("kpAuth"); show(); }
+
+async function show() {
+  if (!auth) { $("#app").hidden = true; $("#login").hidden = false; return; }
+  try {
+    auth = await api("/api/collections/users/auth-refresh", { method: "POST" });
+    localStorage.setItem("kpAuth", JSON.stringify(auth));
+  } catch (e) { return; }
+  const role = auth.record.role;
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#who").textContent = `${auth.record.name || auth.record.email} · ${role || "no role yet"}`;
+  const tabs = Object.entries(SECTIONS).filter(([, s]) => s.roles.includes(role));
+  if (!tabs.length) { $("#view").innerHTML = `<div class="card">Your account has no role yet. Ask a managing trustee to give you one.</div>`; return; }
+  $("#tabs").innerHTML = tabs.map(([k, s]) => `<button data-k="${k}">${s.label}</button>`).join("");
+  $("#tabs").onclick = (e) => { if (e.target.dataset.k) openSection(e.target.dataset.k); };
+  openSection(location.hash.slice(1) in SECTIONS && SECTIONS[location.hash.slice(1)].roles.includes(role) ? location.hash.slice(1) : tabs[0][0]);
+}
+
+const fy = (d) => { const t = new Date(d); const y = t.getMonth() >= 3 ? t.getFullYear() : t.getFullYear() - 1; return `${y}-${String(y + 1).slice(2)}`; };
+
+async function openSection(key) {
+  const s = SECTIONS[key];
+  location.hash = key;
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
+  const canWrite = s.write.includes(auth.record.role);
+  $("#view").innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2>
+      ${key === "ledger" ? `<select id="fy"></select><button class="ghost" id="csv">Download CSV</button>` : ""}
+      ${canWrite ? `<button class="primary" id="add">Add</button>` : ""}</div>
+      <p class="note">${esc(s.note)}</p><div id="formSlot"></div><div id="stats"></div><div id="table" class="empty">Loading…</div></div>`;
+  let rows;
+  try { rows = await list(s.collection, s.sort, s.expand); }
+  catch (e) { $("#table").textContent = e.message; return; }
+  if (canWrite) $("#add").onclick = () => renderForm(key);
+
+  const draw = (items) => {
+    if (!items.length) { $("#table").innerHTML = `<p class="empty">Nothing here yet.</p>`; return; }
+    $("#table").className = "";
+    $("#table").innerHTML = `<table><thead><tr>${s.columns.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}</tr></thead>
+      <tbody>${items.map((r) => `<tr>${s.columns.map((c) => cell(s, r, c)).join("")}</tr>`).join("")}</tbody></table>`;
+    $("#table").onclick = async (e) => {
+      const a = e.target.closest("a[data-file]"); if (!a) return;
+      e.preventDefault();
+      const rec = items.find((r) => r.id === a.dataset.rec);
+      window.open(await fileUrl(s.collection, rec, a.dataset.file), "_blank", "noopener");
+    };
+  };
+
+  if (key === "ledger") {
+    const years = [...new Set(rows.map((r) => fy(r.date)))].sort().reverse();
+    $("#fy").innerHTML = `<option value="">All years</option>` + years.map((y) => `<option>${y}</option>`).join("");
+    const redraw = () => {
+      const y = $("#fy").value; const items = y ? rows.filter((r) => fy(r.date) === y) : rows;
+      const sum = (f) => items.filter(f).reduce((t, r) => t + Number(r.amount), 0);
+      const rec = sum((r) => r.direction === "Receipt"), pay = sum((r) => r.direction === "Payment");
+      const corpus = sum((r) => r.category === "Donation - corpus");
+      const income = rec - corpus; // corpus donations are not counted as income to be applied
+      const applied = sum((r) => r.direction === "Payment" && r.category !== "Bank charges");
+      $("#stats").innerHTML = `<div class="stats">
+        <div class="stat"><span>Receipts</span><b>${rupees(rec)}</b></div>
+        <div class="stat"><span>Payments</span><b>${rupees(pay)}</b></div>
+        <div class="stat"><span>Balance</span><b>${rupees(rec - pay)}</b></div>
+        ${y ? `<div class="stat"><span>Applied vs 85% of income</span><b>${income > 0 ? Math.round((applied / income) * 100) + "%" : "–"}</b></div>` : ""}
+      </div>`;
+      draw(items);
+      $("#csv").onclick = () => downloadCsv(items, y);
+    };
+    $("#fy").onchange = redraw; redraw();
+  } else draw(rows);
+}
+
+function cell(s, r, c) {
+  if (c === "party_or_donor") return `<td>${esc(r.expand?.donor?.name || r.party)}</td>`;
+  const v = r[c];
+  const def = s.fields.find((f) => f[0] === c);
+  if (def && def[1] === "file") {
+    const files = Array.isArray(v) ? v : v ? [v] : [];
+    return `<td>${files.map((f, i) => `<a href="#" data-rec="${r.id}" data-file="${esc(f)}">${files.length > 1 ? "File " + (i + 1) : "Open"}</a>`).join(" · ")}</td>`;
+  }
+  if (c === "amount") return `<td class="num">${v || v === 0 ? rupees(v) : ""}</td>`;
+  if (def && def[1] === "date") return `<td>${day(v)}</td>`;
+  if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;
+  if (c === "direction" || c === "category") return `<td><span class="pill">${esc(v)}</span></td>`;
+  return `<td>${esc(v)}</td>`;
+}
+
+async function renderForm(key) {
+  const s = SECTIONS[key];
+  const inputs = await Promise.all(s.fields.map(async ([name, type, o = {}]) => {
+    const req = o.required ? "required" : "";
+    const lab = esc(o.label || title(name)) + (o.required ? " *" : "");
+    let input;
+    if (type === "select") input = `<select name="${name}" ${req}><option value=""></option>${o.options.map((x) => `<option>${esc(x)}</option>`).join("")}</select>`;
+    else if (type === "relation") {
+      const opts = await list(o.from, "name").catch(() => []);
+      input = `<select name="${name}"><option value=""></option>${opts.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`;
+    } else if (type === "textarea") input = `<textarea name="${name}" ${req}></textarea>`;
+    else if (type === "file") input = `<input type="file" name="${name}" ${o.multiple ? "multiple" : ""} ${req}>`;
+    else if (type === "bool") input = `<select name="${name}"><option value="false">No</option><option value="true">Yes</option></select>`;
+    else if (type === "number") input = `<input type="number" step="0.01" name="${name}" ${req}>`;
+    else input = `<input type="${type}" name="${name}" ${o.pattern ? `pattern="${o.pattern}" title="Format: ABCDE1234F"` : ""} ${req}>`;
+    return `<label class="${o.wide ? "wide" : ""}">${lab}${input}</label>`;
+  }));
+  $("#formSlot").innerHTML = `<form class="grid card" id="recForm">${inputs.join("")}
+    <div class="actions"><button class="primary" type="submit">Save</button><button class="ghost" type="button" id="cancel">Cancel</button></div>
+    <p class="err" id="formErr"></p></form>`;
+  $("#cancel").onclick = () => ($("#formSlot").innerHTML = "");
+  $("#recForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const fd = new FormData();
+    for (const [name, type] of s.fields) {
+      const el = e.target.elements[name];
+      if (type === "file") { for (const f of el.files) fd.append(name, f); }
+      else if (el.value !== "") fd.append(name, type === "date" ? el.value + " 00:00:00.000Z" : el.value);
+    }
+    if (s.owner) fd.append(s.owner, auth.record.id);
+    try {
+      await api(`/api/collections/${s.collection}/records`, { method: "POST", body: fd });
+      openSection(key);
+    } catch (err) { $("#formErr").textContent = err.message; }
+  };
+}
+
+function downloadCsv(items, y) {
+  const cols = ["date", "direction", "category", "amount", "mode", "party", "reference", "receipt_no", "description"];
+  const q = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const lines = [cols.join(",")].concat(items.map((r) => cols.map((c) => q(c === "date" ? day(r.date) : c === "party" ? r.expand?.donor?.name || r.party : r[c])).join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
+  a.download = `kp-trust-ledger${y ? "-FY" + y : ""}.csv`;
+  a.click();
+}
+
+$("#loginForm").onsubmit = async (e) => {
+  e.preventDefault();
+  $("#loginErr").textContent = "";
+  try {
+    auth = null;
+    auth = await api("/api/collections/users/auth-with-password", { method: "POST", json: { identity: e.target.identity.value, password: e.target.password.value } });
+    localStorage.setItem("kpAuth", JSON.stringify(auth));
+    show();
+  } catch (err) { $("#loginErr").textContent = "Sign-in failed. Check your email and password."; }
+};
+$("#logout").onclick = signOut;
+show();
+</script>
+</body>
+</html>
