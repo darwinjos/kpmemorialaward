@@ -303,7 +303,7 @@ function cell(s, r, c) {
     const files = Array.isArray(v) ? v : v ? [v] : [];
     return `<td>${files.map((f, i) => `<a href="#" data-rec="${r.id}" data-file="${esc(f)}">${files.length > 1 ? "File " + (i + 1) : "Open"}</a>`).join(" · ")}</td>`;
   }
-  if (c === "amount") return `<td class="num">${v || v === 0 ? rupees(v) : ""}</td>`;
+  if (c === "amount") return `<td class="num">${v ? rupees(v) : ""}</td>`;
   if (def && def[1] === "date") return `<td>${day(v)}</td>`;
   if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;
   if (["direction", "category", "kind", "medium", "status"].includes(c)) return `<td><span class="pill">${esc(v)}</span></td>`;
