@@ -244,6 +244,8 @@ footer { display: grid; gap: 20px; }
 .foot-row .who { display: flex; align-items: center; gap: 14px; min-width: 0; }
 .foot-row img { width: 44px; height: 44px; border-radius: 50%; box-shadow: 0 0 0 1px var(--gold); flex: none; }
 .foot-row .mark { font-family: var(--font-mark); font-weight: 600; font-size: 13px; letter-spacing: 0.1em; color: var(--ink); }
+.foot-row .staff { font-size: 12px; color: var(--ink-2); opacity: 0.55; text-decoration: none; }
+.foot-row .staff:hover, .foot-row .staff:focus-visible { opacity: 1; text-decoration: underline; }
 
 @media (max-width: 820px) {
   .about, .kp, .support, .nom { grid-template-columns: minmax(0, 1fr); }
@@ -440,6 +442,7 @@ footer { display: grid; gap: 20px; }
           <div>Instituted by the Mechanical Engineering alumni, 2004–08 batch, NSS College of Engineering, Palakkad.</div>
         </div>
       </div>
+      <a class="staff" href="https://portal.kpmemorialaward.com/" rel="nofollow noopener">Trustee sign-in</a>
     </div>
   </footer>
 </main>
