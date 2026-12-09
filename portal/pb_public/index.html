@@ -43,6 +43,36 @@
   #login form { display:flex; flex-direction:column; gap:12px; }
   a { color:var(--sage); }
   .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:var(--sage-wash); color:var(--sage); }
+  header h1 small { font-size:inherit; font-weight:inherit; }
+  @media (max-width: 640px) {
+    header { flex-wrap:wrap; gap:4px 12px; padding:12px 16px; }
+    header h1 { font-size:17px; flex:1 1 auto; }
+    header h1 small { display:block; font:500 12px/1.4 system-ui, -apple-system, sans-serif; color:var(--muted); letter-spacing:.04em; text-transform:uppercase; margin-top:2px; }
+    header .who { order:3; flex-basis:100%; font-size:12px; }
+    header .ghost { padding:5px 10px; font-size:13px; }
+    main { padding:12px 12px 48px; }
+    nav { flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:0 -12px 12px; padding:0 12px; }
+    nav::-webkit-scrollbar { display:none; }
+    nav button { flex:none; padding:7px 12px; }
+    .card { padding:14px; border-radius:8px; }
+    .bar h2 { flex-basis:100%; }
+    .bar select, .bar button { flex:1 1 auto; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .stat { min-width:0; padding:8px 10px; }
+    .stat b { font-size:16px; }
+    .stat span { font-size:11px; }
+    form.grid { grid-template-columns:1fr; }
+    /* tables become one card per record */
+    table, tbody, tr, td { display:block; width:100%; }
+    thead { display:none; }
+    tr { border:1px solid var(--hair); border-radius:8px; padding:6px 12px; margin-bottom:10px; background:#fff; }
+    td { display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px dashed var(--hair); text-align:right; }
+    td:last-child { border-bottom:0; }
+    td:empty { display:none; }
+    td::before { content:attr(data-label); flex:none; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding-top:2px; }
+    td.num { text-align:right; }
+    #login { margin:10vh 16px; }
+  }
 </style>
 </head>
 <body>
@@ -59,7 +89,7 @@
 
 <div id="app" hidden>
   <header>
-    <h1>KP Memorial Trust · Trustee portal</h1>
+    <h1>KP Memorial Trust <small>· Trustee portal</small></h1>
     <span class="who" id="who"></span>
     <button class="ghost" id="logout">Sign out</button>
   </header>
@@ -233,6 +263,7 @@ async function openSection(key) {
     $("#table").className = "";
     $("#table").innerHTML = `<table><thead><tr>${s.columns.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}</tr></thead>
       <tbody>${items.map((r) => `<tr>${s.columns.map((c) => cell(s, r, c)).join("")}</tr>`).join("")}</tbody></table>`;
+    $("#table").querySelectorAll("tr").forEach((tr) => tr.querySelectorAll("td").forEach((td, i) => { td.dataset.label = title(s.columns[i] === "party_or_donor" ? "party" : s.columns[i]); }));
     $("#table").onclick = async (e) => {
       const a = e.target.closest("a[data-file]"); if (!a) return;
       e.preventDefault();
