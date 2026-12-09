@@ -110,6 +110,20 @@ const SECTIONS = {
       ["issued_on", "date"], ["valid_until", "date"], ["files", "file", { multiple: true, required: true, wide: true }], ["notes", "text", { wide: true }],
     ],
   },
+  media: {
+    label: "Media", collection: "media", sort: "-created",
+    roles: ["admin", "trustee", "auditor", "council"], write: ["admin", "trustee", "council"], owner: "uploaded_by",
+    note: "Logos, brochures, posters, banners, certificate templates, social media posts, ads and press coverage, for print and digital use. Keep the source file (AI, PSD, Canva link in notes) alongside the final PDF or PNG.",
+    columns: ["title", "kind", "medium", "status", "version", "used_on", "files"],
+    fields: [
+      ["title", "text", { required: true }],
+      ["kind", "select", { required: true, options: ["Logo & brand", "Brochure", "Poster / flyer", "Banner / standee", "Certificate template", "Letterhead & stationery", "Social media post", "Advertisement", "Press release", "Press coverage", "Photo", "Video", "Other"] }],
+      ["medium", "select", { options: ["Print", "Digital", "Print & digital"] }], ["status", "select", { options: ["Draft", "Approved", "Retired"] }],
+      ["version", "text", { label: "Version (e.g. v2, 2026)" }], ["used_on", "date", { label: "Used / published on" }],
+      ["where_used", "text", { wide: true, label: "Where used (event, newspaper, Instagram…)" }],
+      ["files", "file", { multiple: true, required: true, wide: true, label: "Files (final and source)" }], ["notes", "text", { wide: true }],
+    ],
+  },
   trustees: {
     label: "Trustees", collection: "trustees", sort: "appointed_on",
     roles: ["admin", "trustee", "auditor"], write: ["admin"],
@@ -261,7 +275,7 @@ function cell(s, r, c) {
   if (c === "amount") return `<td class="num">${v || v === 0 ? rupees(v) : ""}</td>`;
   if (def && def[1] === "date") return `<td>${day(v)}</td>`;
   if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;
-  if (c === "direction" || c === "category") return `<td><span class="pill">${esc(v)}</span></td>`;
+  if (["direction", "category", "kind", "medium", "status"].includes(c)) return `<td><span class="pill">${esc(v)}</span></td>`;
   return `<td>${esc(v)}</td>`;
 }
 

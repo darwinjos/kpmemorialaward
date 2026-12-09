@@ -17,6 +17,7 @@ The public site (www.kpmemorialaward.com) stays on GitHub Pages; this portal run
 | Accounts (ledger) | admin, trustee, auditor | admin, trustee | Receipts/payments, bills attached, FY filter, CSV export, 85% application check. Only admins edit or delete entries. |
 | Donors | admin, trustee, auditor | admin, trustee | The database refuses any donor not marked "Indian citizen" (FCRA). |
 | Documents | admin, trustee, auditor; council sees "Award" only | admin, trustee | Deed, Sub-Registrar, PAN, bank, s.332 / s.354 orders, audit, resolutions. Files need a signed-in token. |
+| Media | everyone | admin, trustee, council | Logos, brochures, posters, banners, certificate templates, social posts, ads, press coverage (print and digital). Upload under 100 MB at a time (Cloudflare Free limit); link larger videos in notes. |
 | Trustees | admin, trustee, auditor | admin | Register with appointment/cessation dates, consent letters, ID proofs. |
 | Meetings | admin, trustee, auditor | admin, trustee | Minutes, resolutions, signed copies. |
 | Awards | everyone with a role | admin, trustee, council | Recipients and payments by year. |
