@@ -18,6 +18,9 @@
   nav button.on { background:var(--sage-wash); border-color:var(--hair); color:var(--sage); font-weight:600; }
   .card { background:var(--card); border:1px solid var(--hair); border-radius:10px; padding:18px 20px; margin-bottom:16px; }
   .bar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  h3.shelf { font:600 15px Georgia, serif; margin:18px 0 8px; color:var(--sage); }
+  h3.shelf:first-child { margin-top:4px; }
+  h3.shelf span { font:400 12px system-ui, sans-serif; color:var(--muted); margin-left:8px; }
   .bar h2 { margin:0; font:600 17px Georgia, serif; flex:1; }
   .note { color:var(--muted); font-size:13px; margin:0 0 12px; }
   button.primary, button.ghost { font:inherit; padding:7px 14px; border-radius:6px; cursor:pointer; }
@@ -141,15 +144,18 @@ const SECTIONS = {
     ],
   },
   media: {
-    label: "Media", collection: "media", sort: "-created",
+    label: "Media", collection: "media", sort: "-used_on,-created",
     roles: ["admin", "trustee", "auditor", "council"], write: ["admin", "trustee", "council"], owner: "uploaded_by",
-    note: "Logos, brochures, posters, banners, certificate templates, social media posts, ads and press coverage, for print and digital use. Keep the source file (AI, PSD, Canva link in notes) alongside the final PDF or PNG.",
-    columns: ["title", "kind", "medium", "status", "version", "used_on", "files"],
+    note: "Two shelves. Standard formats: reusable material such as the logo, certificate and banner templates, letterhead and brochures. Events: photos, videos, press coverage and other one-time material from a ceremony or year. Keep source files (AI, PSD, Canva link in notes) with the final PDF or PNG.",
+    columns: ["title", "kind", "medium", "status", "version", "files"],
+    eventColumns: ["event", "title", "kind", "used_on", "where_used", "files"],
     fields: [
+      ["section", "select", { required: true, options: ["Standard formats", "Events"] }],
       ["title", "text", { required: true }],
       ["kind", "select", { required: true, options: ["Logo & brand", "Brochure", "Poster / flyer", "Banner / standee", "Certificate template", "Letterhead & stationery", "Social media post", "Advertisement", "Press release", "Press coverage", "Photo", "Video", "Other"] }],
+      ["event", "text", { label: "Event (e.g. KP Memorial Award 2026 ceremony)" }],
       ["medium", "select", { options: ["Print", "Digital", "Print & digital"] }], ["status", "select", { options: ["Draft", "Approved", "Retired"] }],
-      ["version", "text", { label: "Version (e.g. v2, 2026)" }], ["used_on", "date", { label: "Used / published on" }],
+      ["version", "text", { label: "Version (e.g. v2, 2026)" }], ["used_on", "date", { label: "Date (event / published)" }],
       ["where_used", "text", { wide: true, label: "Where used (event, newspaper, Instagram…)" }],
       ["files", "file", { multiple: true, required: true, wide: true, label: "Files (final and source)" }], ["notes", "text", { wide: true }],
     ],
@@ -258,12 +264,18 @@ async function openSection(key) {
   catch (e) { $("#table").textContent = e.message; return; }
   if (canWrite) $("#add").onclick = () => renderForm(key);
 
+  const tableHtml = (items, cols) => `<table><thead><tr>${cols.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}</tr></thead>
+      <tbody>${items.map((r) => `<tr>${cols.map((c) => cell(s, r, c).replace("<td", `<td data-label="${title(c === "party_or_donor" ? "party" : c)}"`)).join("")}</tr>`).join("")}</tbody></table>`;
   const draw = (items) => {
     if (!items.length) { $("#table").innerHTML = `<p class="empty">Nothing here yet.</p>`; return; }
     $("#table").className = "";
-    $("#table").innerHTML = `<table><thead><tr>${s.columns.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}</tr></thead>
-      <tbody>${items.map((r) => `<tr>${s.columns.map((c) => cell(s, r, c)).join("")}</tr>`).join("")}</tbody></table>`;
-    $("#table").querySelectorAll("tr").forEach((tr) => tr.querySelectorAll("td").forEach((td, i) => { td.dataset.label = title(s.columns[i] === "party_or_donor" ? "party" : s.columns[i]); }));
+    if (key === "media") {
+      const std = items.filter((r) => r.section !== "Events"), ev = items.filter((r) => r.section === "Events");
+      $("#table").innerHTML = `<h3 class="shelf">Standard formats <span>reusable logo, templates, letterhead, brochures</span></h3>
+        ${std.length ? tableHtml(std, s.columns) : `<p class="empty">Nothing here yet.</p>`}
+        <h3 class="shelf">Events <span>photos, videos and one-time material, newest first</span></h3>
+        ${ev.length ? tableHtml(ev, s.eventColumns) : `<p class="empty">Nothing here yet.</p>`}`;
+    } else $("#table").innerHTML = tableHtml(items, s.columns);
     $("#table").onclick = async (e) => {
       const a = e.target.closest("a[data-file]"); if (!a) return;
       e.preventDefault();
@@ -303,10 +315,10 @@ function cell(s, r, c) {
     const files = Array.isArray(v) ? v : v ? [v] : [];
     return `<td>${files.map((f, i) => `<a href="#" data-rec="${r.id}" data-file="${esc(f)}">${files.length > 1 ? "File " + (i + 1) : "Open"}</a>`).join(" · ")}</td>`;
   }
-  if (c === "amount") return `<td class="num">${v || v === 0 ? rupees(v) : ""}</td>`;
+  if (c === "amount") return `<td class="num">${v ? rupees(v) : ""}</td>`;
   if (def && def[1] === "date") return `<td>${day(v)}</td>`;
   if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;
-  if (["direction", "category", "kind", "medium", "status"].includes(c)) return `<td><span class="pill">${esc(v)}</span></td>`;
+  if (["direction", "category", "kind", "medium", "status", "section"].includes(c)) return `<td><span class="pill">${esc(v)}</span></td>`;
   return `<td>${esc(v)}</td>`;
 }
 
