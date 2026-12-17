@@ -12,7 +12,7 @@
      Standard layout from the 2027 award year. Brand: website palette and type
      (Cinzel, Cormorant Garamond, Source Sans 3), KP medallion portrait.
      ========================================================================= */
-  @page { size: A3 landscape; margin: 0; }
+  @page { size: A3 landscape; margin: 0; }   /* replaced by A4 below unless ?paper=a3 */
   :root {
     --paper: #FFFDF8; --ink: #2B2F2A; --ink-2: #5E625A; --hair: #DDD6C8;
     --gold: #9C7A45; --brass: #74572A; --gold-lt: #E3CFA4; --sage: #4F6B58;
@@ -38,8 +38,8 @@
   .memory { margin-top: 2.6mm; font: italic 500 15pt/1.3 "Cormorant Garamond", serif; color: var(--ink-2); }
   .memory span { font-style: normal; font: 600 9pt/1 "Source Sans 3", sans-serif; letter-spacing: .2em; text-transform: uppercase; display: block; margin-top: 1.8mm; color: var(--ink-2); }
 
-  .rule { display: flex; align-items: center; gap: 4mm; margin: 8mm 0 0; color: var(--gold); }
-  .rule i { display: block; width: 46mm; height: .35mm; background: linear-gradient(90deg, transparent, var(--gold)); }
+  .rule { display: flex; align-items: center; gap: 4mm; margin: 8mm 0 0; color: var(--brass); }
+  .rule i { display: block; width: 46mm; height: .35mm; background: var(--brass); }   /* solid: PDF viewers can tint gradients to transparent */
   .rule i:last-child { transform: scaleX(-1); }
   .rule svg { width: 8mm; height: 4mm; }
 
@@ -121,7 +121,7 @@
     certificate.html                        blank form, no sign-in, works offline
 
   Print: paper A3, landscape, margins None, scale 100 %, background graphics on (or Save as PDF).
-  The empty ring at the bottom centre takes a round security hologram of HOLOGRAM_MM diameter.
+  The empty ring at the bottom right takes a round security hologram of HOLOGRAM_MM diameter (on the printed paper).
   Wording: ISSUERS and AWARDS below, and the template above.
 */
 const FIRST_YEAR = 2026;          // earlier years were printed in the old design
@@ -130,9 +130,10 @@ const ISSUERS = {
   2026: "The Alumni of Mechanical Engineering, Batch of 2004–08, NSS College of Engineering",
 };
 const issuerFor = (y) => { const ks = Object.keys(ISSUERS).map(Number).filter((k) => k <= Number(y)).sort((a, b) => b - a); return ISSUERS[ks[0] ?? Math.min(...Object.keys(ISSUERS).map(Number))]; };
-const HOLOGRAM_MM = 30;           // round hologram sticker, applied after printing
-// ?paper=a4 prints a draft on A4: the same A3 layout scaled by 297/420 (fonts, portrait, border and seal alike).
-const PAPER = new URLSearchParams(location.search).get("paper")?.toUpperCase() === "A4" ? "A4" : "A3";
+const HOLOGRAM_MM = 20;           // round hologram sticker as printed (mm on the paper), applied after printing
+// The certificate is printed on A4 (DJ, 2026-12-17). The layout is drawn in A3 millimetres and scaled by
+// 297/420 for A4, so fonts, portrait, border and seal keep their proportions. ?paper=a3 prints it on A3.
+const PAPER = new URLSearchParams(location.search).get("paper")?.toUpperCase() === "A3" ? "A3" : "A4";
 const SCALE = PAPER === "A4" ? 297 / 420 : 1;
 if (PAPER === "A4") {
   document.documentElement.classList.add("a4");
@@ -203,7 +204,8 @@ function art(svg) {
 }
 function seal(svg) {
   // ring for the round hologram: microtext band + guide circle (covered by the sticker)
-  const rIn = HOLOGRAM_MM / 2 + .8, rOut = rIn + 5.8, rTxt = (rIn + rOut - .9) / 2;   // text centred in the band
+  const H = HOLOGRAM_MM / SCALE;   // layout is in A3 mm
+  const rIn = H / 2 + .8, rOut = rIn + 5.8, rTxt = (rIn + rOut - .9) / 2;   // text centred in the band
   const id = "s" + Math.random().toString(36).slice(2, 8);
   const txt = "KP MEMORIAL AWARD · CERTIFICATE OF SCHOLARSHIP · AUTHENTIC · ";
   svg.innerHTML = `
@@ -211,9 +213,9 @@ function seal(svg) {
     <circle r="${rOut}" fill="none" stroke="#74572A" stroke-width=".5"/>
     <circle r="${rOut - .9}" fill="none" stroke="#9C7A45" stroke-width=".15"/>
     <circle r="${rIn}" fill="none" stroke="#9C7A45" stroke-width=".35"/>
-    <circle r="${HOLOGRAM_MM / 2}" fill="none" stroke="#9C7A45" stroke-width=".12" stroke-dasharray=".6 .9" opacity=".7"/>
+    <circle r="${H / 2}" fill="none" stroke="#9C7A45" stroke-width=".12" stroke-dasharray=".6 .9" opacity=".7"/>
     <text dominant-baseline="central" font-family="Cinzel" font-weight="600" font-size="2.35" letter-spacing=".35" fill="#74572A"><textPath href="#${id}" textLength="${(2 * Math.PI * rTxt - 1).toFixed(1)}">${txt}</textPath></text>
-    ${rosette(0, 0, HOLOGRAM_MM / 2 - .4, 6, 16, .08, .35)}`;
+    ${rosette(0, 0, H / 2 - .4, 6, 16, .08, .35)}`;
 }
 
 /* ---------- one certificate ---------- */
@@ -251,11 +253,10 @@ async function fromPortal(params) {
   return (await get(`/api/collections/awards/records?${q}`)).items;
 }
 
-const paperLink = () => `<a href="#" onclick="switchPaper(); return false">${PAPER === "A4" ? "Back to A3" : "A4 draft"}</a>`;
+const paperLink = () => `<a href="#" onclick="switchPaper(); return false">${PAPER === "A4" ? "print on A3 instead" : "back to A4"}</a>`;
 function switchPaper() { const q = new URLSearchParams(location.search); q.set("paper", PAPER === "A4" ? "a3" : "a4"); location.search = q.toString(); }
 const PRINT_NOTE = `Print on ${PAPER} paper, landscape, margins "None", scale 100 %, background graphics on, or choose "Save as PDF".
-  ${PAPER === "A4" ? `This is the A4 draft: the A3 design scaled to ${Math.round(SCALE * 100)} %, so the hologram ring is ${(HOLOGRAM_MM * SCALE).toFixed(0)} mm.`
-                   : `Apply the ${HOLOGRAM_MM} mm round hologram inside the ring at the bottom right.`} Paper: ${paperLink()}.`;
+  Apply the ${HOLOGRAM_MM} mm round hologram inside the ring at the bottom right. Paper: ${paperLink()}.`;
 
 async function start() {
   const params = new URLSearchParams(location.search);

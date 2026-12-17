@@ -1,6 +1,6 @@
 # KP Memorial Award · Certificate of Scholarship
 
-Standard certificate from the **2026** award year: A3 landscape, with a ring for a 30 mm round
+Standard certificate from the **2026** award year: A4 landscape, with a ring for a 20 mm round
 security hologram at the bottom right. (Certificates before 2026 were printed in the earlier design.)
 
 The design is the web page [`portal/pb_public/certificate.html`](../portal/pb_public/certificate.html),
@@ -11,15 +11,16 @@ in the website's palette and type (Cinzel, Cormorant Garamond, Source Sans 3) wi
 1. Add each awardee in **Awards**: award year, award, student's name as it should be printed, date of issue.
    Saving gives the certificate number: `KP` + year + `HF`/`HR` + two-digit serial, e.g. `KP2027HF01`.
 2. Click the number for one certificate, or choose the year and press **Print certificates** for all of them.
-3. Print on A3, landscape, margins None, scale 100 %, background graphics on (or Save as PDF and send the
+3. Print on A4, landscape, margins None, scale 100 %, background graphics on (or Save as PDF and send the
    PDF to a print shop). Apply the hologram inside the ring.
 4. File the PDF in Documents (category Award). **Certificate register (CSV)** lists every number issued.
 
-## A4 draft
+## Paper size
 
-Add `paper=a4` to the address (or use the **A4 draft** link above the certificate) to print the same layout
-on A4: everything is scaled by 297/420 (about 71 %), so fonts, portrait, border and seal keep their proportions.
-The hologram ring is then about 21 mm, so A4 is meant for proofs and drafts; the final certificate is A3.
+The certificate is printed on **A4** (decided 2026-12-17). The layout is drawn in A3 millimetres and scaled by
+297/420 for A4, so fonts, portrait, border and seal keep their proportions; the hologram ring is drawn to the real
+sticker size (`HOLOGRAM_MM`, 20 mm). Add `paper=a3` to the address, or use the link above the certificate, to print
+the same design on A3.
 
 ## Without the portal
 

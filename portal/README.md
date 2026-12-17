@@ -50,14 +50,14 @@ There is no public sign-up: accounts are created in the PocketBase dashboard.
 
 ## Award certificates
 
-Standard Certificate of Scholarship from the 2026 award year (A3 landscape, ring for a 30 mm round hologram),
+Standard Certificate of Scholarship from the 2026 award year (A4 landscape, ring for a 20 mm round hologram),
 generated from the Awards register:
 
 1. When the council has chosen the students, add each one in **Awards** (award year, award, student's name
    exactly as it should be printed, date of issue). Saving gives the certificate number:
    `KP` + award year + `HF` (High Flyer) or `HR` (High Runner) + two-digit serial, e.g. `KP2027HF01`.
 2. Click the number to open that certificate, or pick the year and press **Print certificates** for all of them,
-   one per A3 page. Print (A3, landscape, margins None, scale 100 %, background graphics on) or Save as PDF.
+   one per A4 page. Print (A4, landscape, margins None, scale 100 %, background graphics on) or Save as PDF.
    Apply the hologram, and file the PDF in Documents (category Award).
 3. **Certificate register (CSV)** lists every number ever given, with its status, for the trust's records.
 
