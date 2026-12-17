@@ -50,25 +50,27 @@ There is no public sign-up: accounts are created in the PocketBase dashboard.
 
 ## Award certificates
 
-Standard certificate from 2026 onwards, generated from the Awards register:
+Standard Certificate of Scholarship from the 2027 award year (A3 landscape, ring for a 30 mm round hologram),
+generated from the Awards register:
 
-1. When the council has narrowed down the students, add each one in **Awards** (year, award, student's name
+1. When the council has chosen the students, add each one in **Awards** (award year, award, student's name
    exactly as it should be printed, date of issue). Saving gives the certificate number:
-   `KP` + award year + `HF` (High Flyer) or `HR` (High Runner) + running number, e.g. `KP2026HF01`.
+   `KP` + award year + `HF` (High Flyer) or `HR` (High Runner) + two-digit serial, e.g. `KP2027HF01`.
 2. Click the number to open that certificate, or pick the year and press **Print certificates** for all of them,
-   one per A4 page. Print (A4, landscape, margins None, background graphics on) or Save as PDF. File the PDF
-   in Documents (category Award).
+   one per A3 page. Print (A3, landscape, margins None, scale 100 %, background graphics on) or Save as PDF.
+   Apply the hologram, and file the PDF in Documents (category Award).
 3. **Certificate register (CSV)** lists every number ever given, with its status, for the trust's records.
+
+Numbers are given for every year, including 2026 (the 2026 certificates, printed in the earlier design,
+already carry KP2026HF01 and KP2026HR01). The page only draws the new layout for 2027 onwards.
 
 Rules kept by the server (`pb_hooks/certificates.pb.js`, migration `1766016000_award_certificates.js`):
 numbers are never changed or reused; a record with a number can't be deleted or have its year/award changed.
-A wrong certificate is marked **Cancelled** (it then prints with a CANCELLED watermark and is left out of the
+A wrong certificate is marked **Cancelled** (it then shows a CANCELLED watermark and is left out of the
 year's batch) and a new award is added, which gets the next number. A number typed in by hand (for an older
 certificate) is kept if it is free. Only a superuser can correct a number, in the PocketBase dashboard.
 
-The design lives in `pb_public/certificate.html` (wording, award names and fonts at the top of the file).
-Opened without a record (`/certificate.html`) it is a blank form that works offline. Fillable PDF versions for
-Adobe Acrobat are in `../certificates/`.
+Design notes and printing advice: [`../certificates/README.md`](../certificates/README.md).
 
 ## Updating
 

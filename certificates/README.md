@@ -1,34 +1,33 @@
-# KP Memorial Awards · certificate templates
+# KP Memorial Award · Certificate of Scholarship
 
-The standard certificate from 2026 onwards. The master design is the web page
-[`portal/pb_public/certificate.html`](../portal/pb_public/certificate.html); everything here is made from it.
+Standard certificate from the **2027** award year: A3 landscape, with a ring for a 30 mm round
+security hologram at the bottom centre. (2026 and earlier certificates were printed in the earlier design.)
 
-| File | Use |
-|---|---|
-| `KP-certificate-High-Flyer-fillable.pdf` | Fill in with Adobe Acrobat / Reader: reference no., date of issue, student's name, period. |
-| `KP-certificate-High-Runner-fillable.pdf` | Same, for the High-Runner award. |
+The design is the web page [`portal/pb_public/certificate.html`](../portal/pb_public/certificate.html),
+in the website's palette and type (Cinzel, Cormorant Garamond, Source Sans 3) with the KP medallion portrait.
 
-## Normal way: from the trustee portal
+## From the trustee portal (normal way)
 
-Add the award in the portal's **Awards** section. The server gives the certificate number
-(`KP` + year + `HF`/`HR` + running number, e.g. `KP2026HF01`), keeps the register, and prints the
-certificate. See the "Award certificates" section of [`portal/README.md`](../portal/README.md).
+1. Add each awardee in **Awards**: award year, award, student's name as it should be printed, date of issue.
+   Saving gives the certificate number: `KP` + year + `HF`/`HR` + two-digit serial, e.g. `KP2027HF01`.
+2. Click the number for one certificate, or choose the year and press **Print certificates** for all of them.
+3. Print on A3, landscape, margins None, scale 100 %, background graphics on (or Save as PDF and send the
+   PDF to a print shop). Apply the hologram inside the ring.
+4. File the PDF in Documents (category Award). **Certificate register (CSV)** lists every number issued.
 
 ## Without the portal
 
-* Open `portal/pb_public/certificate.html` in a browser (double-click the file), type the details and print
-  or save as PDF. Parameters can also be given in the address, e.g.
-  `certificate.html?code=HF&year=2026&name=Abhijith%20Vasudevan&no=KP2026HF01&date=2026-12-18`.
-* Or fill one of the PDFs above.
+Open `portal/pb_public/certificate.html` in a browser, type the details and print. Use the next free number
+from the register and add the award to the portal afterwards, so the register stays complete.
 
-Either way, take the next free number from the register (Awards > Certificate register CSV) and add the award
-to the portal afterwards with that number, so the register stays complete.
+## Changing the design
 
-## Wording
+Wording, award names, the first year and the hologram size are at the top of the script in
+`certificate.html` (`AWARDS`, `FIRST_YEAR`, `HOLOGRAM_MM`). Fonts are self-hosted in `portal/pb_public/fonts`
+(SIL Open Font License).
 
-Award names, the field of excellence and the period come from the `AWARDS` list near the bottom of
-`certificate.html`; the rest of the text is in the template above it. After changing the design, remake the
-fillable PDFs (ask Claude, or print the blank form to PDF and add the four fields in Acrobat).
+## Printing notes
 
-Fonts (self-hosted in `portal/pb_public/fonts`, free licences): UnifrakturCook (title), Tinos (text),
-Arimo (header details), Andika (student's name).
+* Paper: 250–300 gsm ivory or white card, matt or pearl finish.
+* The guilloché border is fine line work: print at the printer's best quality, not draft.
+* Most printers can't print to the paper edge; the artwork keeps 8 mm clear on every side.
