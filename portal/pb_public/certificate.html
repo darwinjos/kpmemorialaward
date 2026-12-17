@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>KP Memorial Awards · Certificate</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  /* ---------- Certificate (A4 landscape) ---------- */
+  @page { size: A4 landscape; margin: 0; }
+  :root { --ink:#1d1d1b; --gold-1:#6f4310; --gold-2:#c9a24c; --gold-3:#f4dc93; --gold-4:#9a6a22; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: #e9e6df; font-family: "Tinos", "Times New Roman", serif; color: var(--ink); }
+  .sheet { width: 297mm; height: 210mm; background: #fff; position: relative; overflow: hidden; margin: 0 auto 10mm;
+           box-shadow: 0 2px 14px rgba(0,0,0,.18); page-break-after: always; break-after: page; }
+  .sheet:last-child { page-break-after: auto; break-after: auto; }
+  /* gold frame: thick outer band + thin inner rule */
+  .frame { position: absolute; inset: 9mm; border: 2.2mm solid transparent;
+           border-image: linear-gradient(125deg, var(--gold-1) 0%, var(--gold-2) 18%, var(--gold-3) 32%, var(--gold-4) 50%, var(--gold-3) 68%, var(--gold-2) 82%, var(--gold-1) 100%) 1; }
+  .frame::after { content: ""; position: absolute; inset: 1.2mm; border: .35mm solid var(--gold-2); }
+  .inner { position: absolute; inset: 15mm 18mm 16mm; }
+
+  .head { display: flex; align-items: center; gap: 6mm; }
+  .head img { width: 27mm; height: 27mm; object-fit: cover; }
+  .head h1 { margin: 0 0 1.6mm; font: 400 21pt/1 "Tinos", serif; letter-spacing: .14em; }
+  .head p { margin: 0; font: 400 10.5pt/1.45 "Arimo", Arial, sans-serif; letter-spacing: .06em; }
+  .ref { position: absolute; top: 0; right: 0; text-align: right; font: 400 9.5pt/1.5 "Arimo", Arial, sans-serif; }
+
+  .rosette { display: block; width: 19mm; margin: 3mm auto 0; }
+  .title { text-align: center; margin: 2mm 0 0; font: 700 32pt/1.1 "UnifrakturCook", serif; letter-spacing: .08em; }
+
+  .body { margin-top: 17mm; font: italic 400 14pt/1.6 "Tinos", serif; text-align: justify; }
+  .body p { margin: 0; }
+  .body b { font-style: normal; font-weight: 700; }
+  .nameline { display: flex; align-items: flex-end; justify-content: center; gap: 2mm; margin: 6mm 0 8mm; font-style: normal; }
+  .nameline .mr { font: 400 15pt "Tinos", serif; }
+  .nameline .name { min-width: 120mm; text-align: center; border-bottom: .5mm dotted var(--ink); padding: 0 4mm .5mm;
+                    font: 400 20pt/1.1 "Andika", sans-serif; }
+
+  .signs { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; text-align: center; }
+  .signs div { min-width: 62mm; }
+  .signs b { display: block; font: italic 400 14pt/1.3 "Tinos", serif; }
+  .signs span { font: 400 11pt/1.3 "Tinos", serif; }
+  .signs div:nth-child(2) span, .signs div:nth-child(3) span { font-style: italic; }
+  .void { position: absolute; inset: 0; display: grid; place-items: center; font: 700 70pt "Arimo", sans-serif; color: rgba(180,40,40,.22); transform: rotate(-18deg); }
+
+  /* ---------- Screen-only tools ---------- */
+  .tools { max-width: 297mm; margin: 0 auto; padding: 14px 4px; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: #2b2f2a; }
+  .tools h2 { font: 600 18px Georgia, serif; margin: 0 0 6px; }
+  .tools p { margin: 0 0 10px; color: #6b6f66; }
+  .tools form { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 14px; align-items: end; }
+  .tools label { display: flex; flex-direction: column; gap: 3px; font-size: 12px; color: #6b6f66; }
+  .tools input, .tools select { font: inherit; padding: 6px 8px; border: 1px solid #ddd6c8; border-radius: 6px; background: #fff; color: #2b2f2a; }
+  .tools button { font: inherit; padding: 7px 14px; border-radius: 6px; border: 1px solid #4f6b58; background: #4f6b58; color: #fff; cursor: pointer; }
+  .tools .err { color: #a0583c; }
+  @media print { .tools { display: none; } body { background: #fff; } .sheet { margin: 0; box-shadow: none; } }
+</style>
+</head>
+<body>
+<div class="tools" id="tools"></div>
+<div id="sheets"></div>
+
+<template id="tpl">
+  <section class="sheet">
+    <div class="frame"></div>
+    <div class="inner">
+      <div class="head">
+        <img src="img/kp-portrait.jpg" alt="">
+        <div>
+          <h1>KP MEMORIAL AWARDS</h1>
+          <p>In memory of Krishnaprasad KT (1987-2008)<br>Mechanical Engineering 2004-08 Batch, NSSCE</p>
+        </div>
+      </div>
+      <div class="ref">Reference No: <span data-f="no"></span><br>Date of issue : <span data-f="date"></span></div>
+
+      <svg class="rosette" viewBox="0 0 100 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8d77a"/><stop offset=".55" stop-color="#e2a21f"/><stop offset="1" stop-color="#b9780f"/></linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a92a"/><stop offset="1" stop-color="#d98a12"/></linearGradient>
+        </defs>
+        <path d="M33 62 L18 112 L31 104 L38 117 L50 70 Z" fill="url(#g2)"/>
+        <path d="M67 62 L82 112 L69 104 L62 117 L50 70 Z" fill="url(#g2)"/>
+        <g fill="#e9a72a"><circle cx="50" cy="45" r="36"/></g>
+        <g id="petals" fill="#f1bd45" stroke="#c98a16" stroke-width="1"></g>
+        <circle cx="50" cy="45" r="27" fill="#fff4cf" stroke="#c98a16" stroke-width="1.4" stroke-dasharray="2 2"/>
+        <circle cx="50" cy="45" r="22" fill="url(#g1)"/>
+        <path d="M34 40 A17 17 0 0 1 64 33" fill="none" stroke="#fff6d6" stroke-width="3" stroke-linecap="round" opacity=".7"/>
+      </svg>
+      <div class="title">Certificate Of Scholarship</div>
+
+      <div class="body">
+        <p>The board of trustees of the KP Memorial Trust, upon recommendation of the KP Memorial award council is pleased to confer upon</p>
+        <div class="nameline"><span class="mr">Mr./Ms.</span><span class="name" data-f="name"></span></div>
+        <p>The <b data-f="award"></b> in recognition of excellence in <span data-f="field"></span> during the period of <span data-f="period"></span>, under the Department of Mechanical Engineering, NSS College of Engineering, Palakkad.</p>
+      </div>
+
+      <div class="signs">
+        <div><b>The Secretary</b><span>KP Memorial Award Council</span></div>
+        <div><b>The H.O.D.</b><span>Dept. of Mechanical Engg.</span></div>
+        <div><b>The Principal</b><span>NSSCE, Palakkad</span></div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<script>
+"use strict";
+/*
+  KP Memorial Awards certificate (standard format, from 2026).
+
+  Three ways to open this page:
+    certificate.html?id=<award record id>   one certificate from the portal's Awards register
+    certificate.html?all=2026               every certificate of that year, one per page (cancelled ones left out)
+    certificate.html                        blank form: type the details and print (no sign-in needed)
+  Print with the browser (A4, landscape, margins "None", background graphics on), or "Save as PDF".
+
+  To change the wording for future years, edit the template above and the AWARDS list below.
+*/
+const AWARDS = {
+  HF: { name: "KP Memorial High-Flyer Award", field: "academics", values: ["High Flyer", "High Flier"] },
+  HR: { name: "KP Memorial High-Runner Award", field: "extra-curriculars", values: ["High Runner"] },
+};
+const codeOf = (award) => Object.keys(AWARDS).find((k) => AWARDS[k].values.includes(award));
+const period = (y) => `${y}-${String(Number(y) + 1).slice(2)}`;
+const ddmmyyyy = (d) => { if (!d) return ""; const [y, m, dd] = String(d).slice(0, 10).split("-"); return `${dd}-${m}-${y}`; };
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (s) => document.querySelector(s);
+
+function petals(svg) {
+  const g = svg.querySelector("#petals"); g.removeAttribute("id");
+  let d = "";
+  for (let i = 0; i < 24; i++) {
+    const a = (i / 24) * Math.PI * 2, x = 50 + Math.cos(a) * 31, y = 45 + Math.sin(a) * 31;
+    d += `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="5.2"/>`;
+  }
+  g.innerHTML = d;
+}
+
+// c = { no, date (YYYY-MM-DD), name, code (HF/HR), year, cancelled }
+function sheet(c) {
+  const node = $("#tpl").content.firstElementChild.cloneNode(true);
+  petals(node.querySelector(".rosette"));
+  const a = AWARDS[c.code] || AWARDS.HF;
+  const f = { no: c.no, date: ddmmyyyy(c.date), name: c.name, award: a.name, field: a.field, period: c.year ? period(c.year) : "" };
+  node.querySelectorAll("[data-f]").forEach((el) => (el.textContent = f[el.dataset.f] || ""));
+  if (c.cancelled) node.insertAdjacentHTML("beforeend", `<div class="void">CANCELLED</div>`);
+  return node;
+}
+function render(list) {
+  const box = $("#sheets"); box.innerHTML = "";
+  list.forEach((c) => box.appendChild(sheet(c)));
+}
+const fromRecord = (r) => ({ no: r.certificate_no, date: r.issued_on, name: r.recipient, code: codeOf(r.award), year: r.year, cancelled: r.certificate_cancelled });
+
+async function fromPortal(params) {
+  const auth = JSON.parse(localStorage.getItem("kpAuth") || "null");
+  if (!auth) throw new Error("Sign in to the trustee portal first, then open the certificate again.");
+  const get = async (path) => {
+    const res = await fetch(path, { headers: { Authorization: auth.token } });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || `Could not load the award (${res.status}).`);
+    return data;
+  };
+  if (params.get("id")) return [await get(`/api/collections/awards/records/${encodeURIComponent(params.get("id"))}`)];
+  const y = Number(params.get("all"));
+  const q = new URLSearchParams({ perPage: "500", sort: "certificate_no", filter: `year = ${y} && certificate_no != "" && certificate_cancelled = false` });
+  return (await get(`/api/collections/awards/records?${q}`)).items;
+}
+
+async function start() {
+  const params = new URLSearchParams(location.search);
+  const tools = $("#tools");
+  if (params.get("id") || params.get("all")) {
+    tools.innerHTML = `<h2>Certificates</h2><p id="msg">Loading…</p>`;
+    try {
+      const recs = (await fromPortal(params)).filter((r) => codeOf(r.award));
+      if (!recs.length) throw new Error("No High-Flyer or High-Runner certificates found. Add the award in the portal's Awards section first.");
+      const missing = recs.filter((r) => !r.issued_on).length;
+      render(recs.map(fromRecord));
+      tools.innerHTML = `<h2>${recs.length === 1 ? "Certificate " + esc(recs[0].certificate_no) : recs.length + " certificates, " + esc(params.get("all"))}</h2>
+        <p>Print on A4, landscape, margins "None", with background graphics on. Choose "Save as PDF" to keep a copy for the Documents section.
+        ${missing ? `<br><span class="err">${missing} without a date of issue: add it in the Awards section before printing.</span>` : ""}</p>
+        <button onclick="print()">Print / Save as PDF</button>`;
+    } catch (e) { $("#msg").textContent = e.message; $("#msg").className = "err"; }
+    return;
+  }
+  // Blank form: works offline, no sign-in.
+  const v = (k, d = "") => esc(params.get(k) ?? d);
+  const thisYear = new Date().getFullYear();
+  tools.innerHTML = `<h2>KP Memorial Awards · certificate</h2>
+    <p>Type the details and print. For awards entered in the trustee portal, open the certificate from the Awards section instead, so the number comes from the register.</p>
+    <form id="f">
+      <label>Award<select name="code"><option value="HF">High-Flyer (academics)</option><option value="HR">High-Runner (extra-curriculars)</option></select></label>
+      <label>Award year<input name="year" type="number" min="2023" value="${v("year", thisYear)}"></label>
+      <label>Student's name<input name="name" value="${v("name")}"></label>
+      <label>Reference no.<input name="no" value="${v("no")}" placeholder="KP${thisYear}HF01"></label>
+      <label>Date of issue<input name="date" type="date" value="${v("date")}"></label>
+      <button type="button" onclick="print()">Print / Save as PDF</button>
+    </form>`;
+  const form = $("#f");
+  if (params.get("code")) form.code.value = params.get("code");
+  const upd = () => {
+    const c = Object.fromEntries(new FormData(form));
+    render([c]);
+  };
+  form.oninput = upd; upd();
+}
+document.fonts.ready.then(start);
+</script>
+</body>
+</html>
