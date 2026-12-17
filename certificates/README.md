@@ -15,6 +15,12 @@ in the website's palette and type (Cinzel, Cormorant Garamond, Source Sans 3) wi
    PDF to a print shop). Apply the hologram inside the ring.
 4. File the PDF in Documents (category Award). **Certificate register (CSV)** lists every number issued.
 
+## A4 draft
+
+Add `paper=a4` to the address (or use the **A4 draft** link above the certificate) to print the same layout
+on A4: everything is scaled by 297/420 (about 71 %), so fonts, portrait, border and seal keep their proportions.
+The hologram ring is then about 21 mm, so A4 is meant for proofs and drafts; the final certificate is A3.
+
 ## Without the portal
 
 Open `portal/pb_public/certificate.html` in a browser, type the details and print. Use the next free number
