@@ -251,8 +251,8 @@ async function fromPortal(params) {
   return (await get(`/api/collections/awards/records?${q}`)).items;
 }
 
-const paperLink = () => { const q = new URLSearchParams(location.search); q.set("paper", PAPER === "A4" ? "a3" : "a4");
-  return `<a href="?${q}">${PAPER === "A4" ? "Back to A3" : "A4 draft"}</a>`; };
+const paperLink = () => `<a href="#" onclick="switchPaper(); return false">${PAPER === "A4" ? "Back to A3" : "A4 draft"}</a>`;
+function switchPaper() { const q = new URLSearchParams(location.search); q.set("paper", PAPER === "A4" ? "a3" : "a4"); location.search = q.toString(); }
 const PRINT_NOTE = `Print on ${PAPER} paper, landscape, margins "None", scale 100 %, background graphics on, or choose "Save as PDF".
   ${PAPER === "A4" ? `This is the A4 draft: the A3 design scaled to ${Math.round(SCALE * 100)} %, so the hologram ring is ${(HOLOGRAM_MM * SCALE).toFixed(0)} mm.`
                    : `Apply the ${HOLOGRAM_MM} mm round hologram inside the ring at the bottom right.`} Paper: ${paperLink()}.`;
