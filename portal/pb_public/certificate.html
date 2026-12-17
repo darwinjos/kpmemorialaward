@@ -197,7 +197,7 @@ function art(svg) {
 }
 function seal(svg) {
   // ring for the round hologram: microtext band + guide circle (covered by the sticker)
-  const rIn = HOLOGRAM_MM / 2 + .8, rTxt = rIn + 3.2, rOut = rTxt + 2.6;
+  const rIn = HOLOGRAM_MM / 2 + .8, rOut = rIn + 5.8, rTxt = (rIn + rOut - .9) / 2;   // text centred in the band
   const id = "s" + Math.random().toString(36).slice(2, 8);
   const txt = "KP MEMORIAL AWARD · CERTIFICATE OF SCHOLARSHIP · AUTHENTIC · ";
   svg.innerHTML = `
@@ -206,7 +206,7 @@ function seal(svg) {
     <circle r="${rOut - .9}" fill="none" stroke="#9C7A45" stroke-width=".15"/>
     <circle r="${rIn}" fill="none" stroke="#9C7A45" stroke-width=".35"/>
     <circle r="${HOLOGRAM_MM / 2}" fill="none" stroke="#9C7A45" stroke-width=".12" stroke-dasharray=".6 .9" opacity=".7"/>
-    <text font-family="Cinzel" font-weight="600" font-size="2.35" letter-spacing=".35" fill="#74572A"><textPath href="#${id}" textLength="${(2 * Math.PI * rTxt - 1).toFixed(1)}">${txt}</textPath></text>
+    <text dominant-baseline="central" font-family="Cinzel" font-weight="600" font-size="2.35" letter-spacing=".35" fill="#74572A"><textPath href="#${id}" textLength="${(2 * Math.PI * rTxt - 1).toFixed(1)}">${txt}</textPath></text>
     ${rosette(0, 0, HOLOGRAM_MM / 2 - .4, 6, 16, .08, .35)}`;
 }
 
