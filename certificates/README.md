@@ -1,7 +1,7 @@
 # KP Memorial Award · Certificate of Scholarship
 
 Standard certificate from the **2026** award year: A3 landscape, with a ring for a 30 mm round
-security hologram at the bottom centre. (Certificates before 2026 were printed in the earlier design.)
+security hologram at the bottom right. (Certificates before 2026 were printed in the earlier design.)
 
 The design is the web page [`portal/pb_public/certificate.html`](../portal/pb_public/certificate.html),
 in the website's palette and type (Cinzel, Cormorant Garamond, Source Sans 3) with the KP medallion portrait.
