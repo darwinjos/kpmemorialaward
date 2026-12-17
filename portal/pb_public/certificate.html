@@ -55,11 +55,14 @@
 
   /* signatures + hologram */
   .foot { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 60mm 1fr 1fr; align-items: end; column-gap: 8mm; }
+  .foot .sig:last-child { grid-column: 4 / span 2; justify-self: center; width: calc(50% - 4mm); }
   .sig { text-align: center; font: 400 10.5pt/1.35 "Source Sans 3", sans-serif; color: var(--ink-2); }
   .sig b { display: block; padding-top: 2.2mm; border-top: .3mm solid var(--ink); font: 600 11.5pt/1.3 "Source Sans 3", sans-serif; color: var(--ink); }
-  .meta { text-align: center; font: 400 10pt/1.55 "Source Sans 3", sans-serif; color: var(--ink-2); }
-  .meta b { display: block; margin: .6mm 0 1.4mm; padding-bottom: 1.6mm; border-bottom: .3mm solid var(--ink); font: 600 13pt/1.2 "Cinzel", serif; letter-spacing: .08em; color: var(--ink); }
-  .meta small { display: block; font: 600 8pt/1 "Source Sans 3", sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+  .ref { position: absolute; top: 25mm; right: 31mm; display: grid; grid-template-columns: auto auto; column-gap: 3.2mm; row-gap: 1.6mm;
+         align-items: baseline; text-align: right; padding: 2.4mm 0 2.4mm 4mm; border-top: .3mm solid var(--gold); border-bottom: .3mm solid var(--gold); }
+  .ref span { font: 600 7.5pt/1 "Source Sans 3", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: var(--ink-2); }
+  .ref b { font: 600 12.5pt/1 "Cinzel", serif; letter-spacing: .08em; color: var(--ink); text-align: left; }
+  .ref i { font: italic 500 12.5pt/1 "Cormorant Garamond", serif; color: var(--ink); text-align: left; }
   .seal { position: relative; width: 52mm; height: 52mm; justify-self: center; }
   .seal svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 
@@ -103,9 +106,9 @@
         <div class="sig"><b>Head of Department</b>Mechanical Engineering, NSSCE</div>
         <div class="seal"><svg viewBox="-30 -30 60 60" aria-hidden="true"></svg></div>
         <div class="sig"><b>Principal</b>NSS College of Engineering, Palakkad</div>
-        <div class="meta"><small>Certificate No.</small><b data-f="no"></b>Issued <span data-f="date"></span></div>
       </div>
     </div>
+    <div class="ref"><span>Certificate No.</span><b data-f="no"></b><span>Issued</span><i data-f="date"></i></div>
   </section>
 </template>
 
@@ -140,7 +143,7 @@ const longDate = (d) => { if (!d) return "—"; const [y, m, dd] = String(d).sli
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (s) => document.querySelector(s);
 
-/* ---------- artwork: guilloché border, corner rosettes, faint centre rosette ---------- */
+/* ---------- artwork: guilloché border, faint centre rosette ---------- */
 function guillocheFrame() {
   // A band of interlaced sine curves running round a rounded rectangle (bank-note style).
   const x0 = 13, y0 = 13, w = 420 - 26, h = 297 - 26, r = 6, band = 3.2;
@@ -190,8 +193,7 @@ function rosette(cx, cy, R, rings, petals, sw, op) {
 }
 function art(svg) {
   svg.innerHTML = guillocheFrame()
-    + rosette(210, 160, 92, 16, 24, .12, .12)                         // watermark behind the text
-    + [[26, 26], [394, 26], [26, 271], [394, 271]].map(([x, y]) => rosette(x, y, 7.5, 8, 12, .12, .9)).join("");
+    + rosette(210, 160, 92, 16, 24, .12, .12);                        // watermark behind the text
 }
 function seal(svg) {
   // ring for the round hologram: microtext band + guide circle (covered by the sticker)
