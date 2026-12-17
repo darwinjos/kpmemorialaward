@@ -15,7 +15,7 @@
   @page { size: A3 landscape; margin: 0; }
   :root {
     --paper: #FFFDF8; --ink: #2B2F2A; --ink-2: #5E625A; --hair: #DDD6C8;
-    --gold: #B08D57; --brass: #8A6A35; --gold-lt: #E3CFA4; --sage: #4F6B58;
+    --gold: #9C7A45; --brass: #74572A; --gold-lt: #E3CFA4; --sage: #4F6B58;
     --flyer: #4A6A86; --runner: #A0583C;
     --tone: var(--flyer);
   }
@@ -168,10 +168,10 @@ function guillocheFrame() {
       const x = pts[j][0] - nor[j][0] * off, y = pts[j][1] - nor[j][1] * off;
       d += (i ? "L" : "M") + x.toFixed(2) + " " + y.toFixed(2);
     }
-    out += `<path d="${d}" fill="none" stroke="#B08D57" stroke-width=".13" opacity=".75"/>`;
+    out += `<path d="${d}" fill="none" stroke="#9C7A45" stroke-width=".13" opacity=".75"/>`;
   }
   const rr = (inset, sw, col, op = 1) => `<rect x="${x0 - inset}" y="${y0 - inset}" width="${w + 2 * inset}" height="${h + 2 * inset}" rx="${r + inset}" fill="none" stroke="${col}" stroke-width="${sw}" opacity="${op}"/>`;
-  return rr(5.2, .9, "#8A6A35") + rr(4.2, .2, "#B08D57") + rr(-5.2, .25, "#B08D57") + rr(-6.2, .12, "#B08D57", .8) + out;
+  return rr(5.2, .9, "#74572A") + rr(4.2, .2, "#9C7A45") + rr(-5.2, .25, "#9C7A45") + rr(-6.2, .12, "#9C7A45", .8) + out;
 }
 function rosette(cx, cy, R, rings, petals, sw, op) {
   // spirograph-style rosette: rotated copies of r(θ) = R(0.58 + 0.42·|cos(kθ)|)
@@ -184,7 +184,7 @@ function rosette(cx, cy, R, rings, petals, sw, op) {
       const rad = R * (0.58 + 0.42 * Math.abs(Math.cos((petals / 2) * th)));
       d += (i ? "L" : "M") + (cx + rad * Math.cos(th + rot)).toFixed(2) + " " + (cy + rad * Math.sin(th + rot)).toFixed(2);
     }
-    s += `<path d="${d}Z" fill="none" stroke="#B08D57" stroke-width="${sw}" opacity="${op}"/>`;
+    s += `<path d="${d}Z" fill="none" stroke="#9C7A45" stroke-width="${sw}" opacity="${op}"/>`;
   }
   return s;
 }
@@ -200,11 +200,11 @@ function seal(svg) {
   const txt = "KP MEMORIAL AWARD · CERTIFICATE OF SCHOLARSHIP · AUTHENTIC · ";
   svg.innerHTML = `
     <defs><path id="${id}" d="M0 ${rTxt} A${rTxt} ${rTxt} 0 1 1 0 ${-rTxt} A${rTxt} ${rTxt} 0 1 1 0 ${rTxt}"/></defs>
-    <circle r="${rOut}" fill="none" stroke="#8A6A35" stroke-width=".5"/>
-    <circle r="${rOut - .9}" fill="none" stroke="#B08D57" stroke-width=".15"/>
-    <circle r="${rIn}" fill="none" stroke="#B08D57" stroke-width=".35"/>
-    <circle r="${HOLOGRAM_MM / 2}" fill="none" stroke="#B08D57" stroke-width=".12" stroke-dasharray=".6 .9" opacity=".7"/>
-    <text font-family="Cinzel" font-weight="600" font-size="2.35" letter-spacing=".35" fill="#8A6A35"><textPath href="#${id}" textLength="${(2 * Math.PI * rTxt - 1).toFixed(1)}">${txt}</textPath></text>
+    <circle r="${rOut}" fill="none" stroke="#74572A" stroke-width=".5"/>
+    <circle r="${rOut - .9}" fill="none" stroke="#9C7A45" stroke-width=".15"/>
+    <circle r="${rIn}" fill="none" stroke="#9C7A45" stroke-width=".35"/>
+    <circle r="${HOLOGRAM_MM / 2}" fill="none" stroke="#9C7A45" stroke-width=".12" stroke-dasharray=".6 .9" opacity=".7"/>
+    <text font-family="Cinzel" font-weight="600" font-size="2.35" letter-spacing=".35" fill="#74572A"><textPath href="#${id}" textLength="${(2 * Math.PI * rTxt - 1).toFixed(1)}">${txt}</textPath></text>
     ${rosette(0, 0, HOLOGRAM_MM / 2 - .4, 6, 16, .08, .35)}`;
 }
 
