@@ -1,7 +1,7 @@
 # KP Memorial Award · Certificate of Scholarship
 
-Standard certificate from the **2027** award year: A3 landscape, with a ring for a 30 mm round
-security hologram at the bottom centre. (2026 and earlier certificates were printed in the earlier design.)
+Standard certificate from the **2026** award year: A3 landscape, with a ring for a 30 mm round
+security hologram at the bottom centre. (Certificates before 2026 were printed in the earlier design.)
 
 The design is the web page [`portal/pb_public/certificate.html`](../portal/pb_public/certificate.html),
 in the website's palette and type (Cinzel, Cormorant Garamond, Source Sans 3) with the KP medallion portrait.
@@ -22,8 +22,8 @@ from the register and add the award to the portal afterwards, so the register st
 
 ## Changing the design
 
-Wording, award names, the first year and the hologram size are at the top of the script in
-`certificate.html` (`AWARDS`, `FIRST_YEAR`, `HOLOGRAM_MM`). Fonts are self-hosted in `portal/pb_public/fonts`
+Wording, award names, the issuing body for each year, the first year and the hologram size are at the top of
+the script in `certificate.html` (`AWARDS`, `ISSUERS`, `FIRST_YEAR`, `HOLOGRAM_MM`). Fonts are self-hosted in `portal/pb_public/fonts`
 (SIL Open Font License).
 
 ## Printing notes

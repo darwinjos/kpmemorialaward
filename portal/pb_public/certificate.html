@@ -94,7 +94,7 @@
       <div class="presented">is proudly presented to</div>
       <div class="name" data-f="name"></div>
       <div class="award"><em>◆</em><b data-f="award"></b><em>◆</em><span data-f="period"></span><em>◆</em></div>
-      <p class="text">The Board of Trustees of the KP Memorial Trust, on the recommendation of the KP Memorial Award Council,
+      <p class="text"><span data-f="issuer"></span>, on the recommendation of the KP Memorial Award Council,
         confers the <strong data-f="awardLong"></strong> in recognition of excellence in <span data-f="field"></span> during the
         academic year <span data-f="period"></span>, Department of Mechanical Engineering, NSS College of Engineering, Palakkad.</p>
 
@@ -112,7 +112,7 @@
 <script>
 "use strict";
 /*
-  Certificate of Scholarship, A3 landscape, used from the 2027 award year.
+  Certificate of Scholarship, A3 landscape, used from the 2026 award year.
 
     certificate.html?id=<award record id>   one certificate from the portal's Awards register
     certificate.html?all=2027               every certificate of that award year (cancelled ones left out)
@@ -120,9 +120,14 @@
 
   Print: paper A3, landscape, margins None, scale 100 %, background graphics on (or Save as PDF).
   The empty ring at the bottom centre takes a round security hologram of HOLOGRAM_MM diameter.
-  Wording: the AWARDS list below and the template above.
+  Wording: ISSUERS and AWARDS below, and the template above.
 */
-const FIRST_YEAR = 2027;          // 2026 and earlier were printed in the earlier design
+const FIRST_YEAR = 2026;          // earlier years were printed in the old design
+// Who confers the award, by award year (the latest entry at or before the year is used).
+const ISSUERS = {
+  2026: "The Alumni of Mechanical Engineering, Batch of 2004–08, NSS College of Engineering",
+};
+const issuerFor = (y) => { const ks = Object.keys(ISSUERS).map(Number).filter((k) => k <= Number(y)).sort((a, b) => b - a); return ISSUERS[ks[0] ?? Math.min(...Object.keys(ISSUERS).map(Number))]; };
 const HOLOGRAM_MM = 30;           // round hologram sticker, applied after printing
 const AWARDS = {
   HF: { short: "High Flyer Award", long: "KP Memorial High Flyer Award", field: "academics", values: ["High Flyer", "High Flier"], css: "hf" },
@@ -192,7 +197,7 @@ function seal(svg) {
   // ring for the round hologram: microtext band + guide circle (covered by the sticker)
   const rIn = HOLOGRAM_MM / 2 + .8, rTxt = rIn + 3.2, rOut = rTxt + 2.6;
   const id = "s" + Math.random().toString(36).slice(2, 8);
-  const txt = "KP MEMORIAL TRUST · CERTIFICATE OF SCHOLARSHIP · AUTHENTIC · ";
+  const txt = "KP MEMORIAL AWARD · CERTIFICATE OF SCHOLARSHIP · AUTHENTIC · ";
   svg.innerHTML = `
     <defs><path id="${id}" d="M0 ${rTxt} A${rTxt} ${rTxt} 0 1 1 0 ${-rTxt} A${rTxt} ${rTxt} 0 1 1 0 ${rTxt}"/></defs>
     <circle r="${rOut}" fill="none" stroke="#8A6A35" stroke-width=".5"/>
@@ -211,7 +216,7 @@ function sheet(c) {
   node.classList.add(a.css);
   art(node.querySelector("svg.art"));
   seal(node.querySelector(".seal svg"));
-  const f = { no: c.no || "—", date: longDate(c.date), name: c.name || "", award: a.short, awardLong: a.long, field: a.field, period: c.year ? period(c.year) : "" };
+  const f = { issuer: issuerFor(c.year || FIRST_YEAR), no: c.no || "—", date: longDate(c.date), name: c.name || "", award: a.short, awardLong: a.long, field: a.field, period: c.year ? period(c.year) : "" };
   node.querySelectorAll("[data-f]").forEach((el) => (el.textContent = f[el.dataset.f]));
   // long names: shrink to fit one line
   const nm = node.querySelector(".name");

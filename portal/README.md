@@ -50,7 +50,7 @@ There is no public sign-up: accounts are created in the PocketBase dashboard.
 
 ## Award certificates
 
-Standard Certificate of Scholarship from the 2027 award year (A3 landscape, ring for a 30 mm round hologram),
+Standard Certificate of Scholarship from the 2026 award year (A3 landscape, ring for a 30 mm round hologram),
 generated from the Awards register:
 
 1. When the council has chosen the students, add each one in **Awards** (award year, award, student's name
@@ -61,8 +61,10 @@ generated from the Awards register:
    Apply the hologram, and file the PDF in Documents (category Award).
 3. **Certificate register (CSV)** lists every number ever given, with its status, for the trust's records.
 
-Numbers are given for every year, including 2026 (the 2026 certificates, printed in the earlier design,
-already carry KP2026HF01 and KP2026HR01). The page only draws the new layout for 2027 onwards.
+The new layout is drawn for 2026 onwards (the 2026 awardees, KP2026HF01 and KP2026HR01, were reissued in it).
+The issuing body named on the certificate is set per year in `ISSUERS` in `certificate.html`: for 2026 it is
+"The Alumni of Mechanical Engineering, Batch of 2004–08, NSS College of Engineering", and later years use the
+latest entry until a new one is added.
 
 Rules kept by the server (`pb_hooks/certificates.pb.js`, migration `1766016000_award_certificates.js`):
 numbers are never changed or reused; a record with a number can't be deleted or have its year/award changed.
