@@ -207,6 +207,17 @@ const SECTIONS = {
       ["notes", "text", { wide: true }],
     ],
   },
+  enquiries: {
+    label: "Enquiries", collection: "enquiries", sort: "-created",
+    roles: ["admin", "trustee", "council"], write: [],
+    note: "Requests from students through the website's Contact us form, newest first. Each one is also emailed to the alumni list; reply to that email to answer the student. Only an admin changes the status or deletes an enquiry.",
+    columns: ["created", "category", "name", "semester", "batch", "email", "phone", "interests", "message", "status", "handled_by"],
+    fields: [
+      ["status", "select", { options: ["New", "In progress", "Answered", "Closed"], required: true }],
+      ["handled_by", "text", { label: "Handled by (alumnus)" }],
+      ["follow_up", "textarea", { wide: true, label: "Follow-up notes" }],
+    ],
+  },
 };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -350,6 +361,7 @@ function cell(s, r, c) {
     const canCancel = !r.certificate_cancelled && auth.record.role === "admin";
     return `<td><a href="certificate.html?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${esc(v)}</a>${r.certificate_cancelled ? ` <span class="pill" style="background:#f4e3dc;color:var(--runner)">cancelled</span>` : ""}${canCancel ? ` <button class="ghost" style="padding:1px 7px;font-size:12px" data-cancel="${r.id}">Cancel</button>` : ""}</td>`;
   }
+  if (c === "created") return `<td>${day(v)}</td>`;
   if (c === "amount") return `<td class="num">${v ? rupees(v) : ""}</td>`;
   if (def && def[1] === "date") return `<td>${day(v)}</td>`;
   if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;
@@ -362,6 +374,7 @@ function recLabel(key, r) {
   if (key === "ledger") return `${day(r.date)} · ${r.direction} · ${rupees(r.amount)}${r.description ? " · " + r.description : ""}`;
   if (key === "awards") return `${r.year} ${r.award} · ${r.recipient}`;
   if (key === "meetings") return `${day(r.date)} · ${r.title}`;
+  if (key === "enquiries") return `${day(r.created)} · ${r.category} · ${r.name}`;
   return r.title || r.name || r.full_name || r.id;
 }
 
@@ -374,7 +387,7 @@ function rowActions(key, r) {
 async function deleteRecord(key, r) {
   const s = SECTIONS[key];
   const extra = key === "ledger" ? "\n\nThe entry and its attached bills are removed for good. To keep the trail, add a correcting entry instead." : "\n\nThis can't be undone.";
-  const one = { ledger: "Accounts entry", donors: "donor", documents: "document", media: "media item", trustees: "trustee", meetings: "meeting", awards: "award" }[key];
+  const one = { ledger: "Accounts entry", donors: "donor", documents: "document", media: "media item", trustees: "trustee", meetings: "meeting", awards: "award", enquiries: "enquiry" }[key];
   if (!confirm(`Delete this ${one}?\n\n${recLabel(key, r)}${extra}`)) return;
   try { await api(`/api/collections/${s.collection}/records/${r.id}`, { method: "DELETE" }); openSection(key); }
   catch (err) { alert(err.message); }
