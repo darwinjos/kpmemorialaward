@@ -5,8 +5,8 @@ The public site (www.kpmemorialaward.com) stays on GitHub Pages; this portal run
 `portal.kpmemorialaward.com` from the NAS.
 
 - **PocketBase** (one small program: logins, database, file storage, admin dashboard)
-- **Cloudflare Tunnel** so the NAS opens no router ports, with **Cloudflare Access** in front
-  (only listed trustee emails get past a one-time email code)
+- **Cloudflare Tunnel** so the NAS opens no router ports. **Cloudflare Access** guards only the
+  PocketBase dashboard (`/_/`); trustees sign in on the portal page itself (see "Signing in")
 - **Tailscale** for the admin's own access to DSM and the PocketBase dashboard
 - **Hyper Backup** for an off-NAS copy of `pb_data`
 
@@ -40,19 +40,37 @@ There is no public sign-up: accounts are created in the PocketBase dashboard.
    records (GitHub Pages A/AAAA and `www` CNAME, MX if any) and switch the nameservers at Strato.
    Zero Trust > Networks > Tunnels > create tunnel "kp-nas" (Docker), copy the token.
    Add public hostname `portal.kpmemorialaward.com` -> `http://pocketbase:8090`.
-4. **Access**: Zero Trust > Access > Applications > self-hosted app for `portal.kpmemorialaward.com`,
-   policy "Allow" for the trustees' emails, login method One-time PIN. Add a second app for
-   `portal.kpmemorialaward.com/_/` (the dashboard) allowing only the admin's email.
+4. **Access (dashboard only)**: Zero Trust > Access > Applications > self-hosted app for
+   `portal.kpmemorialaward.com/_/` (the PocketBase dashboard), policy "Allow" for the admin's email only,
+   login method One-time PIN. Do **not** put an Access app on the whole `portal.kpmemorialaward.com`:
+   trustees sign in on the portal page with their PocketBase account, and an Access page in front of it
+   makes them sign in twice (its "Sign in with Cloudflare" button also asks for a Cloudflare account).
 5. **Start**: in `kp-portal`, copy `.env.example` to `.env` and paste the token. Container Manager >
    Project > Create > path `/volume1/docker/kp-portal`, use the existing docker-compose.yml > Build.
 6. **First superuser**: open `http://<NAS-IP>:8090/_/` on the home network and create the superuser.
-   Settings: Application URL `https://portal.kpmemorialaward.com`; Mail settings (SMTP) for password
-   resets; Settings > Backups: daily automatic backup; trusted proxy header `CF-Connecting-IP`.
-7. **Users**: Collections > users > New record for each trustee (email, name, role, password or
-   reset email). Optionally link each person in the Trustees register.
+   Settings: Application URL `https://portal.kpmemorialaward.com` (sign-in codes and reset links use it);
+   Mail settings (SMTP) — required, because sign-in codes and password resets go out by email
+   (for example a Gmail account with an app password, smtp.gmail.com port 587; send a test email); Settings > Backups: daily automatic backup; trusted proxy header `CF-Connecting-IP`.
+7. **Users**: Collections > users > New record for each trustee (email, name, role; set any long random
+   password, they don't need it). Optionally link each person in the Trustees register.
 8. **Tailscale**: Package Center > Tailscale, sign in. Use it to reach DSM and the dashboard from outside.
 9. **Hyper Backup**: back up `/volume1/docker/kp-portal/pb_data` daily to a USB disk or a cloud target.
 10. **Hardening**: DSM 2-factor sign-in, auto-block on, no router port-forwards, DSM and package updates on.
+
+## Signing in
+
+Open `https://portal.kpmemorialaward.com` (or **Trustee sign-in** at the bottom of the website). No Cloudflare
+or other account is needed, only the email address a managing trustee added in **users**.
+
+- **Email me a sign-in code** (default): type the email, get a 6-digit code by email (valid 10 minutes;
+  check spam the first time), type it in. Works the same from India, Europe or anywhere else.
+- **Sign in with a password instead**: for those who set one. **Forgot password?** emails a link that opens
+  the portal page to choose a new password (at least 8 characters).
+- An email address that has no account gets no code or link, but the page doesn't say so (so nobody can
+  test which addresses exist). If a trustee never receives anything, check their email in **users**.
+- PocketBase's rate limiter is on: after several quick wrong tries the page says "Too many tries"; wait a minute.
+- Codes and links are sent with the SMTP settings in the dashboard (Settings > Mail settings), from
+  the email texts set in `pb_migrations/1766188800_email_code_sign_in.js`.
 
 ## Award certificates
 
