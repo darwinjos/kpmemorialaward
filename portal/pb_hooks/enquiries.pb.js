@@ -3,7 +3,8 @@
 // Cloudflare Access lets only this one path through without a sign-in (see README, "Contact us form").
 // Environment (set in Container Manager, never in git):
 //   TURNSTILE_SECRET   secret key of the Cloudflare Turnstile widget (spam test; required)
-//   ENQUIRY_NOTIFY_TO  comma-separated addresses that get an email for each new enquiry (e.g. a Google Group)
+//   ENQUIRY_NOTIFY_TO  comma-separated addresses that get an email for each new enquiry (the trust's Gmail)
+// Every current trustee in the Trustees register (with an email and no "ceased on" date) gets a copy by Bcc.
 // Email goes out through the SMTP server set in PocketBase > Settings > Mail.
 
 routerAdd("POST", "/api/enquiry", (e) => {
@@ -60,6 +61,14 @@ routerAdd("POST", "/api/enquiry", (e) => {
 
   // tell the alumni (a failed email never loses the enquiry: it is already saved)
   const to = String($os.getenv("ENQUIRY_NOTIFY_TO") || "").split(",").map((s) => s.trim()).filter((s) => s);
+  let bcc = [];
+  try {
+    bcc = e.app.findRecordsByFilter("trustees", "email != '' && ceased_on = ''", "", 100, 0)
+      .map((t) => String(t.get("email")).trim().toLowerCase())
+      .filter((a, i, all) => a && all.indexOf(a) === i && !to.map((x) => x.toLowerCase()).includes(a));
+  } catch (err) {
+    e.app.logger().error("enquiry: couldn't read trustees", "error", String(err));
+  }
   if (to.length) {
     try {
       const meta = e.app.settings().meta;
@@ -83,6 +92,7 @@ routerAdd("POST", "/api/enquiry", (e) => {
       e.app.newMailClient().send(new MailerMessage({
         from: { address: meta.senderAddress, name: meta.senderName || "KP Memorial Award" },
         to: to.map((a) => ({ address: a })),
+        bcc: bcc.map((a) => ({ address: a })),
         subject: "[KP enquiry] " + f.category + ": " + f.name + " (" + f.semester + ", " + f.batch + ")",
         text: lines.join("\n"),
         html: "<pre style=\"font:14px/1.5 sans-serif;white-space:pre-wrap\">" + lines.join("\n").replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c])) + "</pre>",
