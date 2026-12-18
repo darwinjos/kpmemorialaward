@@ -50,6 +50,8 @@
   .stat span { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
   #login { max-width:380px; margin:12vh auto; }
   #login form { display:flex; flex-direction:column; gap:12px; }
+  #login form[hidden] { display:none; }
+  #login form .note { margin:0; }
   a { color:var(--sage); }
   .pill { display:inline-block; padding:1px 8px; border-radius:10px; font-size:12px; background:var(--sage-wash); color:var(--sage); }
   header h1 small { font-size:inherit; font-weight:inherit; }
@@ -89,13 +91,41 @@
 <body>
 <div id="login" class="card" hidden>
   <h2 style="font:600 20px Georgia,serif;margin:0 0 4px">KP Memorial Trust</h2>
-  <p class="note">Trustee portal. Sign in with the account a managing trustee created for you.</p>
-  <form id="loginForm">
+  <p class="note">Trustee portal. Sign in with the email address a managing trustee added for you. No other account is needed.</p>
+
+  <!-- 1. email -> one-time code (default) -->
+  <form id="codeAsk" data-step>
+    <input name="email" type="email" placeholder="Email" autocomplete="username" required>
+    <button class="primary" type="submit">Email me a sign-in code</button>
+    <p class="note"><a href="#" data-go="pwForm">Sign in with a password instead</a></p>
+  </form>
+
+  <!-- 2. enter the code -->
+  <form id="codeForm" data-step hidden>
+    <p class="note" id="codeSent"></p>
+    <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" placeholder="Code from the email" required>
+    <button class="primary" type="submit">Sign in</button>
+    <p class="note"><a href="#" id="codeAgain">Send a new code</a> · <a href="#" data-go="codeAsk">Use another email</a></p>
+  </form>
+
+  <!-- password sign-in -->
+  <form id="pwForm" data-step hidden>
     <input name="identity" type="email" placeholder="Email" autocomplete="username" required>
     <input name="password" type="password" placeholder="Password" autocomplete="current-password" required>
     <button class="primary" type="submit">Sign in</button>
-    <p class="err" id="loginErr"></p>
+    <p class="note"><a href="#" id="forgot">Forgot password?</a> · <a href="#" data-go="codeAsk">Sign in with an email code</a></p>
   </form>
+
+  <!-- set a new password, from the link in a reset email (?reset=TOKEN) -->
+  <form id="resetForm" data-step hidden>
+    <p class="note">Choose a new password for the portal (at least 8 characters).</p>
+    <input name="password" type="password" placeholder="New password" autocomplete="new-password" minlength="8" required>
+    <input name="passwordConfirm" type="password" placeholder="New password again" autocomplete="new-password" minlength="8" required>
+    <button class="primary" type="submit">Save password</button>
+  </form>
+
+  <p class="err" id="loginErr"></p>
+  <p class="note" id="loginMsg"></p>
 </div>
 
 <div id="app" hidden>
@@ -255,7 +285,7 @@ async function fileUrl(collection, rec, name) {
 function signOut() { auth = null; localStorage.removeItem("kpAuth"); show(); }
 
 async function show() {
-  if (!auth) { $("#app").hidden = true; $("#login").hidden = false; return; }
+  if (!auth) { $("#app").hidden = true; $("#login").hidden = false; step(resetToken ? "resetForm" : "codeAsk"); return; }
   try {
     auth = await api("/api/collections/users/auth-refresh", { method: "POST" });
     localStorage.setItem("kpAuth", JSON.stringify(auth));
@@ -486,16 +516,71 @@ function downloadRegister(rows) {
   a.click();
 }
 
-$("#loginForm").onsubmit = async (e) => {
+// ---- sign-in: email code (default), password, password reset ----
+const loginMsg = (msg, err) => { $("#loginMsg").textContent = err ? "" : msg || ""; $("#loginErr").textContent = err ? msg : ""; };
+function step(id) {
+  document.querySelectorAll("#login [data-step]").forEach((f) => (f.hidden = f.id !== id));
+  loginMsg("");
+  const first = $(`#${id} input`);
+  if (first) first.focus();
+}
+document.querySelectorAll("#login [data-go]").forEach((a) => (a.onclick = (e) => {
   e.preventDefault();
-  $("#loginErr").textContent = "";
-  try {
-    auth = null;
-    auth = await api("/api/collections/users/auth-with-password", { method: "POST", json: { identity: e.target.identity.value, password: e.target.password.value } });
-    localStorage.setItem("kpAuth", JSON.stringify(auth));
-    show();
-  } catch (err) { $("#loginErr").textContent = "Sign-in failed. Check your email and password."; }
+  const email = $("#codeAsk").email.value || $("#pwForm").identity.value;
+  step(a.dataset.go);
+  if (email) { $("#codeAsk").email.value = email; $("#pwForm").identity.value = email; }
+}));
+function signedIn(data) { loginMsg(""); auth = data; localStorage.setItem("kpAuth", JSON.stringify(auth)); show(); }
+
+let otp = null; // { id, email }
+async function sendCode(email) {
+  const r = await api("/api/collections/users/request-otp", { method: "POST", json: { email } });
+  otp = { id: r.otpId, email };
+  step("codeForm");
+  $("#codeSent").textContent = `If ${email} has a portal account, a sign-in code is on its way. It can take a minute; check the spam folder too. The code works for 10 minutes.`;
+}
+$("#codeAsk").onsubmit = async (e) => {
+  e.preventDefault();
+  try { auth = null; await sendCode(e.target.email.value.trim()); }
+  catch (err) { loginMsg(/429|too many/i.test(err.message) ? "Too many tries. Wait a minute and try again." : "Couldn't send a code. Check the email address.", true); }
 };
+$("#codeAgain").onclick = async (e) => {
+  e.preventDefault();
+  if (!otp) return step("codeAsk");
+  try { await sendCode(otp.email); loginMsg("A new code is on its way."); } catch (err) { loginMsg("Couldn't send a new code yet. Wait a minute and try again.", true); }
+};
+$("#codeForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { auth = null; signedIn(await api("/api/collections/users/auth-with-otp", { method: "POST", json: { otpId: otp.id, password: e.target.code.value.trim() } })); }
+  catch (err) { loginMsg(/429|too many/i.test(err.message) ? "Too many tries. Wait a minute and try again." : "That code didn't work. Check it and try again, or send a new code.", true); }
+};
+$("#pwForm").onsubmit = async (e) => {
+  e.preventDefault();
+  try { auth = null; signedIn(await api("/api/collections/users/auth-with-password", { method: "POST", json: { identity: e.target.identity.value.trim(), password: e.target.password.value } })); }
+  catch (err) { loginMsg("Sign-in failed. Check your email and password, or sign in with an email code.", true); }
+};
+$("#forgot").onclick = async (e) => {
+  e.preventDefault();
+  const email = $("#pwForm").identity.value.trim();
+  if (!email) return loginMsg("Type your email address first, then press Forgot password.", true);
+  try {
+    await api("/api/collections/users/request-password-reset", { method: "POST", json: { email } });
+    loginMsg(`If ${email} has a portal account, an email with a link to set a new password is on its way.`);
+  } catch (err) { loginMsg("Couldn't send the email. Wait a minute and try again.", true); }
+};
+const resetToken = new URLSearchParams(location.search).get("reset");
+$("#resetForm").onsubmit = async (e) => {
+  e.preventDefault();
+  const f = e.target;
+  if (f.password.value !== f.passwordConfirm.value) return loginMsg("The two passwords are not the same.", true);
+  try {
+    await api("/api/collections/users/confirm-password-reset", { method: "POST", json: { token: resetToken, password: f.password.value, passwordConfirm: f.passwordConfirm.value } });
+    history.replaceState(null, "", location.pathname);
+    step("pwForm");
+    loginMsg("Password saved. Sign in with it now.");
+  } catch (err) { loginMsg("This link has expired or was already used. Press Forgot password again.", true); }
+};
+if (resetToken) { auth = null; localStorage.removeItem("kpAuth"); }
 $("#logout").onclick = signOut;
 show();
 </script>
