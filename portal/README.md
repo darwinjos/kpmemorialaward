@@ -20,9 +20,15 @@ The public site (www.kpmemorialaward.com) stays on GitHub Pages; this portal run
 | Media | everyone | admin, trustee, council | Logos, brochures, posters, banners, certificate templates, social posts, ads, press coverage (print and digital). Upload under 100 MB at a time (Cloudflare Free limit); link larger videos in notes. |
 | Trustees | admin, trustee, auditor | admin | Register with appointment/cessation dates, consent letters, ID proofs. |
 | Meetings | admin, trustee, auditor | admin, trustee | Minutes, resolutions, signed copies. |
-| Awards | everyone with a role | admin, trustee, council | Recipients, certificates and payments by year. Each High Flyer / High Runner award gets a certificate number (KP2026HF01) when saved; print certificates from here. |
+| Awards | everyone with a role | admin, trustee, council | Recipients, certificates and payments by year. Only admins edit awards or cancel certificates. Each High Flyer / High Runner award gets a certificate number (KP2026HF01) when saved; print certificates from here. |
 
 Roles: `admin` (managing trustee), `trustee`, `auditor` (CA, read-only), `council` (award council).
+
+**Editing and deleting is for admins only**, in every section: an admin sees **Edit** and **Delete** on each row
+(edit can also add or remove attached files). Others can only add. The server enforces this
+(migration `1766102400_admin_only_edit_delete.js`), so it holds outside the page too. Exceptions kept by the server:
+an award with a certificate number can't be deleted and its year/award stay fixed, and a donor linked to Accounts
+entries can't be deleted (`pb_hooks/donors.pb.js`).
 There is no public sign-up: accounts are created in the PocketBase dashboard.
 
 ## Setup on the NAS

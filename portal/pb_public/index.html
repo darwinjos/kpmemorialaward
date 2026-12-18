@@ -38,6 +38,12 @@
   textarea { min-height:90px; }
   .actions { grid-column:1 / -1; display:flex; gap:10px; }
   .err { color:var(--runner); font-size:14px; margin:8px 0 0; }
+  td.rowact { white-space:nowrap; text-align:right; }
+  td.rowact button { font:inherit; font-size:12px; padding:2px 8px; border-radius:5px; cursor:pointer; background:var(--card); border:1px solid var(--hair); color:var(--ink); margin-left:4px; }
+  td.rowact button.del { color:var(--runner); }
+  .curfiles { display:flex; flex-direction:column; gap:2px; font-size:12px; color:var(--ink); }
+  .curfiles label { flex-direction:row !important; align-items:center; gap:6px !important; font-size:12px; }
+  form.grid h4 { grid-column:1 / -1; margin:0; font:600 15px Georgia, serif; color:var(--sage); }
   .stats { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
   .stat { background:var(--bg); border:1px solid var(--hair); border-radius:8px; padding:10px 14px; min-width:170px; }
   .stat b { display:block; font-size:20px; font-variant-numeric:tabular-nums; }
@@ -74,6 +80,8 @@
     td:empty { display:none; }
     td::before { content:attr(data-label); flex:none; text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:600; padding-top:2px; }
     td.num { text-align:right; }
+    td.rowact { justify-content:flex-end; }
+    td.rowact::before { content:none; }
     #login { margin:10vh 16px; }
   }
 </style>
@@ -111,7 +119,7 @@ const SECTIONS = {
   ledger: {
     label: "Accounts", collection: "ledger", sort: "-date", expand: "donor",
     roles: ["admin", "trustee", "auditor"], write: ["admin", "trustee"], owner: "entered_by",
-    note: "Every receipt and payment. Entries can only be corrected by a managing trustee, so mistakes are fixed with a new correcting entry.",
+    note: "Every receipt and payment. Only an admin (managing trustee) can edit or delete an entry.",
     columns: ["date", "direction", "category", "amount", "mode", "party_or_donor", "description", "attachment"],
     fields: [
       ["date", "date", { required: true }], ["direction", "select", { options: ["Receipt", "Payment"], required: true }],
@@ -163,7 +171,7 @@ const SECTIONS = {
   trustees: {
     label: "Trustees", collection: "trustees", sort: "appointed_on",
     roles: ["admin", "trustee", "auditor"], write: ["admin"],
-    note: "The register of trustees. Only a managing trustee can add or change entries.",
+    note: "The register of trustees. Only an admin (managing trustee) can add, edit or delete entries.",
     columns: ["full_name", "position", "citizenship", "country_of_residence", "appointed_on", "ceased_on", "bank_signatory", "consent_letter"],
     fields: [
       ["full_name", "text", { required: true }], ["position", "select", { options: ["Settlor", "Managing Trustee", "Trustee", "Treasurer", "Secretary"] }],
@@ -188,7 +196,7 @@ const SECTIONS = {
   awards: {
     label: "Awards", collection: "awards", sort: "-year,certificate_no",
     roles: ["admin", "trustee", "auditor", "council"], write: ["admin", "trustee", "council"],
-    note: "Award recipients, certificates and payments, year by year. Each High Flyer and High Runner award gets its certificate number automatically (e.g. KP2026HF01) when it is saved. Open the number to print the certificate (A4, from the 2026 awards).",
+    note: "Award recipients, certificates and payments, year by year. Each High Flyer and High Runner award gets its certificate number automatically (e.g. KP2026HF01) when it is saved. Open the number to print the certificate (A4, from the 2026 awards). Only an admin can edit an award or cancel a certificate; an award with a certificate number can't be deleted, and its year and award stay fixed.",
     columns: ["year", "award", "recipient", "certificate_no", "issued_on", "amount", "paid_on"],
     fields: [
       ["year", "number", { required: true, label: "Award year (e.g. 2026 for 2026-27)" }], ["recipient", "text", { required: true, label: "Student's name (as on the certificate)" }],
@@ -258,6 +266,7 @@ async function openSection(key) {
   location.hash = key;
   document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.k === key));
   const canWrite = s.write.includes(auth.record.role);
+  const isAdmin = auth.record.role === "admin";
   $("#view").innerHTML = `<div class="card"><div class="bar"><h2>${s.label}</h2>
       ${key === "ledger" ? `<select id="fy"></select><button class="ghost" id="csv">Download CSV</button>` : ""}
       ${key === "awards" ? `<select id="ay" title="Award year"></select><button class="ghost" id="printAll">Print certificates</button><button class="ghost" id="reg">Certificate register (CSV)</button>` : ""}
@@ -268,8 +277,8 @@ async function openSection(key) {
   catch (e) { $("#table").textContent = e.message; return; }
   if (canWrite) $("#add").onclick = () => renderForm(key);
 
-  const tableHtml = (items, cols) => `<table><thead><tr>${cols.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}</tr></thead>
-      <tbody>${items.map((r) => `<tr>${cols.map((c) => cell(s, r, c).replace("<td", `<td data-label="${title(c === "party_or_donor" ? "party" : c)}"`)).join("")}</tr>`).join("")}</tbody></table>`;
+  const tableHtml = (items, cols) => `<table><thead><tr>${cols.map((c) => `<th>${title(c === "party_or_donor" ? "party" : c)}</th>`).join("")}${isAdmin ? "<th></th>" : ""}</tr></thead>
+      <tbody>${items.map((r) => `<tr>${cols.map((c) => cell(s, r, c).replace("<td", `<td data-label="${title(c === "party_or_donor" ? "party" : c)}"`)).join("")}${isAdmin ? rowActions(key, r) : ""}</tr>`).join("")}</tbody></table>`;
   const draw = (items) => {
     if (!items.length) { $("#table").innerHTML = `<p class="empty">Nothing here yet.</p>`; return; }
     $("#table").className = "";
@@ -281,6 +290,10 @@ async function openSection(key) {
         ${ev.length ? tableHtml(ev, s.eventColumns) : `<p class="empty">Nothing here yet.</p>`}`;
     } else $("#table").innerHTML = tableHtml(items, s.columns);
     $("#table").onclick = async (e) => {
+      const ed = e.target.closest("button[data-edit]");
+      if (ed) { renderForm(key, items.find((r) => r.id === ed.dataset.edit)); return; }
+      const del = e.target.closest("button[data-del]");
+      if (del) { deleteRecord(key, items.find((r) => r.id === del.dataset.del)); return; }
       const a = e.target.closest("a[data-file]"); if (!a) return;
       e.preventDefault();
       const rec = items.find((r) => r.id === a.dataset.rec);
@@ -334,7 +347,7 @@ function cell(s, r, c) {
   }
   if (c === "certificate_no") {
     if (!v) return `<td></td>`;
-    const canCancel = !r.certificate_cancelled && SECTIONS.awards.write.includes(auth.record.role);
+    const canCancel = !r.certificate_cancelled && auth.record.role === "admin";
     return `<td><a href="certificate.html?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${esc(v)}</a>${r.certificate_cancelled ? ` <span class="pill" style="background:#f4e3dc;color:var(--runner)">cancelled</span>` : ""}${canCancel ? ` <button class="ghost" style="padding:1px 7px;font-size:12px" data-cancel="${r.id}">Cancel</button>` : ""}</td>`;
   }
   if (c === "amount") return `<td class="num">${v ? rupees(v) : ""}</td>`;
@@ -344,38 +357,95 @@ function cell(s, r, c) {
   return `<td>${esc(v)}</td>`;
 }
 
-async function renderForm(key) {
+// a short name for a record, used in confirmations
+function recLabel(key, r) {
+  if (key === "ledger") return `${day(r.date)} · ${r.direction} · ${rupees(r.amount)}${r.description ? " · " + r.description : ""}`;
+  if (key === "awards") return `${r.year} ${r.award} · ${r.recipient}`;
+  if (key === "meetings") return `${day(r.date)} · ${r.title}`;
+  return r.title || r.name || r.full_name || r.id;
+}
+
+function rowActions(key, r) {
+  // an award with a certificate number stays in the register: it can be edited (not its year or award) but not deleted
+  const canDelete = !(key === "awards" && r.certificate_no);
+  return `<td class="rowact"><button type="button" data-edit="${r.id}">Edit</button>${canDelete ? `<button type="button" class="del" data-del="${r.id}">Delete</button>` : ""}</td>`;
+}
+
+async function deleteRecord(key, r) {
   const s = SECTIONS[key];
+  const extra = key === "ledger" ? "\n\nThe entry and its attached bills are removed for good. To keep the trail, add a correcting entry instead." : "\n\nThis can't be undone.";
+  const one = { ledger: "Accounts entry", donors: "donor", documents: "document", media: "media item", trustees: "trustee", meetings: "meeting", awards: "award" }[key];
+  if (!confirm(`Delete this ${one}?\n\n${recLabel(key, r)}${extra}`)) return;
+  try { await api(`/api/collections/${s.collection}/records/${r.id}`, { method: "DELETE" }); openSection(key); }
+  catch (err) { alert(err.message); }
+}
+
+// rec = undefined for a new record, or the record to edit (admins only)
+async function renderForm(key, rec) {
+  const s = SECTIONS[key];
+  const editing = !!rec;
+  // an award that has a certificate number keeps its number, year and award
+  const locked = (name) => editing && key === "awards" && (name === "certificate_no" || (rec.certificate_no && (name === "year" || name === "award")));
+  const valOf = (name, type) => {
+    if (!editing) return "";
+    const v = rec[name];
+    if (type === "date") return day(v);
+    if (type === "number") return v ? String(v) : "";
+    return v ?? "";
+  };
   const inputs = await Promise.all(s.fields.map(async ([name, type, o = {}]) => {
-    const req = o.required ? "required" : "";
-    const lab = esc(o.label || title(name)) + (o.required ? " *" : "");
+    const isLocked = locked(name);
+    const req = o.required && !(type === "file" && editing) ? "required" : "";
+    const dis = isLocked ? "disabled" : "";
+    const lab = esc(o.label || title(name)) + (o.required ? " *" : "") + (isLocked && rec[name] ? " (fixed)" : "");
+    const v = valOf(name, type);
     let input;
-    if (type === "select") input = `<select name="${name}" ${req}><option value=""></option>${o.options.map((x) => `<option>${esc(x)}</option>`).join("")}</select>`;
+    if (type === "select") input = `<select name="${name}" ${req} ${dis}><option value=""></option>${o.options.map((x) => `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("")}${v && !o.options.includes(v) ? `<option selected>${esc(v)}</option>` : ""}</select>`;
     else if (type === "relation") {
       const opts = await list(o.from, "name").catch(() => []);
-      input = `<select name="${name}"><option value=""></option>${opts.map((x) => `<option value="${x.id}">${esc(x.name)}</option>`).join("")}</select>`;
-    } else if (type === "textarea") input = `<textarea name="${name}" ${req}></textarea>`;
-    else if (type === "file") input = `<input type="file" name="${name}" ${o.multiple ? "multiple" : ""} ${req}>`;
-    else if (type === "bool") input = `<select name="${name}"><option value="false">No</option><option value="true">Yes</option></select>`;
-    else if (type === "number") input = `<input type="number" step="0.01" name="${name}" ${req}>`;
-    else input = `<input type="${type}" name="${name}" ${o.pattern ? `pattern="${o.pattern}" title="${esc(o.hint || "Format: ABCDE1234F")}"` : ""} ${req}>`;
+      input = `<select name="${name}" ${dis}><option value=""></option>${opts.map((x) => `<option value="${x.id}" ${x.id === v ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>`;
+    } else if (type === "textarea") input = `<textarea name="${name}" ${req} ${dis}>${esc(v)}</textarea>`;
+    else if (type === "file") {
+      const cur = editing ? (Array.isArray(rec[name]) ? rec[name] : rec[name] ? [rec[name]] : []) : [];
+      const curHtml = cur.length ? `<span class="curfiles">${cur.map((f) => `<label><input type="checkbox" data-remove="${name}" value="${esc(f)}"> Remove <a href="#" data-rec="${rec.id}" data-file="${esc(f)}">${esc(f.replace(/_[a-z0-9]{10}(\.[^.]+)$/i, "$1"))}</a></label>`).join("")}</span>` : "";
+      input = `${curHtml}<input type="file" name="${name}" ${o.multiple ? "multiple" : ""} ${req}>${editing && cur.length ? `<small>${o.multiple ? "New files are added to the ones above." : "A new file replaces the one above."}</small>` : ""}`;
+    }
+    else if (type === "bool") input = `<select name="${name}" ${dis}><option value="false">No</option><option value="true" ${v === true ? "selected" : ""}>Yes</option></select>`;
+    else if (type === "number") input = `<input type="number" step="0.01" name="${name}" value="${esc(v)}" ${req} ${dis}>`;
+    else input = `<input type="${type}" name="${name}" value="${esc(v)}" ${o.pattern ? `pattern="${o.pattern}" title="${esc(o.hint || "Format: ABCDE1234F")}"` : ""} ${req} ${dis}>`;
     return `<label class="${o.wide ? "wide" : ""}">${lab}${input}</label>`;
   }));
-  $("#formSlot").innerHTML = `<form class="grid card" id="recForm">${inputs.join("")}
-    <div class="actions"><button class="primary" type="submit">Save</button><button class="ghost" type="button" id="cancel">Cancel</button></div>
+  $("#formSlot").innerHTML = `<form class="grid card" id="recForm">${editing ? `<h4>Edit: ${esc(recLabel(key, rec))}</h4>` : ""}${inputs.join("")}
+    <div class="actions"><button class="primary" type="submit">${editing ? "Save changes" : "Save"}</button><button class="ghost" type="button" id="cancel">Cancel</button></div>
     <p class="err" id="formErr"></p></form>`;
   $("#cancel").onclick = () => ($("#formSlot").innerHTML = "");
+  $("#recForm").onclick = async (e) => {
+    const a = e.target.closest("a[data-file]"); if (!a) return;
+    e.preventDefault();
+    window.open(await fileUrl(s.collection, rec, a.dataset.file), "_blank", "noopener");
+  };
+  if (editing) $("#formSlot").scrollIntoView({ behavior: "smooth", block: "start" });
   $("#recForm").onsubmit = async (e) => {
     e.preventDefault();
     const fd = new FormData();
-    for (const [name, type] of s.fields) {
+    for (const [name, type, o = {}] of s.fields) {
       const el = e.target.elements[name];
-      if (type === "file") { for (const f of el.files) fd.append(name, f); }
-      else if (el.value !== "") fd.append(name, type === "date" ? el.value + " 00:00:00.000Z" : el.value);
+      if (el.disabled) continue;
+      if (type === "file") {
+        // multi-file fields: "name+" adds files, "name-" removes the ticked ones
+        const key2 = editing && o.multiple ? name + "+" : name;
+        for (const f of el.files) fd.append(key2, f);
+        if (editing) for (const cb of e.target.querySelectorAll(`input[data-remove="${name}"]:checked`)) {
+          if (!o.multiple && el.files.length) continue; // the new file replaces it anyway
+          fd.append(name + "-", cb.value);
+        }
+      } else if (el.value !== "") fd.append(name, type === "date" ? el.value + " 00:00:00.000Z" : el.value);
+      else if (editing) fd.append(name, ""); // clearing a field on edit
     }
-    if (s.owner) fd.append(s.owner, auth.record.id);
+    if (s.owner && !editing) fd.append(s.owner, auth.record.id);
     try {
-      await api(`/api/collections/${s.collection}/records`, { method: "POST", body: fd });
+      if (editing) await api(`/api/collections/${s.collection}/records/${rec.id}`, { method: "PATCH", body: fd });
+      else await api(`/api/collections/${s.collection}/records`, { method: "POST", body: fd });
       openSection(key);
     } catch (err) { $("#formErr").textContent = err.message; }
   };
