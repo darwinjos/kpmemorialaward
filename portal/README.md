@@ -20,7 +20,7 @@ The public site (www.kpmemorialaward.com) stays on GitHub Pages; this portal run
 | Media | everyone | admin, trustee, council | Logos, brochures, posters, banners, certificate templates, social posts, ads, press coverage (print and digital). Upload under 100 MB at a time (Cloudflare Free limit); link larger videos in notes. |
 | Trustees | admin, trustee, auditor | admin | Register with appointment/cessation dates, consent letters, ID proofs. |
 | Meetings | admin, trustee, auditor | admin, trustee | Minutes, resolutions, signed copies. |
-| Awards | everyone with a role | admin, trustee, council | Recipients and payments by year. |
+| Awards | everyone with a role | admin, trustee, council | Recipients, certificates and payments by year. Each High Flyer / High Runner award gets a certificate number (KP2026HF01) when saved; print certificates from here. |
 
 Roles: `admin` (managing trustee), `trustee`, `auditor` (CA, read-only), `council` (award council).
 There is no public sign-up: accounts are created in the PocketBase dashboard.
@@ -48,8 +48,34 @@ There is no public sign-up: accounts are created in the PocketBase dashboard.
 9. **Hyper Backup**: back up `/volume1/docker/kp-portal/pb_data` daily to a USB disk or a cloud target.
 10. **Hardening**: DSM 2-factor sign-in, auto-block on, no router port-forwards, DSM and package updates on.
 
+## Award certificates
+
+Standard Certificate of Scholarship from the 2026 award year (A4 landscape, ring for a 20 mm round hologram),
+generated from the Awards register:
+
+1. When the council has chosen the students, add each one in **Awards** (award year, award, student's name
+   exactly as it should be printed, date of issue). Saving gives the certificate number:
+   `KP` + award year + `HF` (High Flyer) or `HR` (High Runner) + two-digit serial, e.g. `KP2027HF01`.
+2. Click the number to open that certificate, or pick the year and press **Print certificates** for all of them,
+   one per A4 page. Print (A4, landscape, margins None, scale 100 %, background graphics on) or Save as PDF.
+   Apply the hologram, and file the PDF in Documents (category Award).
+3. **Certificate register (CSV)** lists every number ever given, with its status, for the trust's records.
+
+The new layout is drawn for 2026 onwards (the 2026 awardees, KP2026HF01 and KP2026HR01, were reissued in it).
+The issuing body named on the certificate is set per year in `ISSUERS` in `certificate.html`: for 2026 it is
+"The Alumni of Mechanical Engineering, Batch of 2004–08, NSS College of Engineering", and later years use the
+latest entry until a new one is added.
+
+Rules kept by the server (`pb_hooks/certificates.pb.js`, migration `1766016000_award_certificates.js`):
+numbers are never changed or reused; a record with a number can't be deleted or have its year/award changed.
+A wrong certificate is marked **Cancelled** (it then shows a CANCELLED watermark and is left out of the
+year's batch) and a new award is added, which gets the next number. A number typed in by hand (for an older
+certificate) is kept if it is free. Only a superuser can correct a number, in the PocketBase dashboard.
+
+Design notes and printing advice: [`../certificates/README.md`](../certificates/README.md).
+
 ## Updating
 
-Change files in `pb_public` (web page) or add a new file in `pb_migrations` (tables), then restart
+Change files in `pb_public` (web page) or `pb_hooks` (server rules), or add a new file in `pb_migrations` (tables), then restart
 the project in Container Manager. Never edit or delete an applied migration. Change `PB_VERSION`
 in the Dockerfile and rebuild to update PocketBase; take a backup first.

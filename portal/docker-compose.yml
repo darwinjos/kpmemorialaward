@@ -9,6 +9,7 @@ services:
     volumes:
       - ./pb_data:/pb/pb_data              # database + uploaded files (back this up)
       - ./pb_migrations:/pb/pb_migrations  # table definitions, applied on start
+      - ./pb_hooks:/pb/pb_hooks            # server rules (certificate numbers)
       - ./pb_public:/pb/pb_public          # the trustee portal web page
 
   cloudflared:
