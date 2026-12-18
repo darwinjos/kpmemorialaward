@@ -117,7 +117,7 @@ The website's Contact us form posts to `https://portal.kpmemorialaward.com/api/e
    `portal.kpmemorialaward.com/api/enquiry` with one policy, action **Bypass**, include **Everyone**.
    Everything else on the portal stays behind the sign-in.
 3. **Mail**: PocketBase admin > Settings > Mail: sender address and SMTP (e.g. Gmail `smtp.gmail.com`, port 587,
-   with an app password). Set `ENQUIRY_NOTIFY_TO` to the trustee list address (e.g. a Google Group).
+   with an app password). Set `ENQUIRY_NOTIFY_TO` to the trust's Gmail. Every current trustee in the Trustees tab who has an email (and no "ceased on" date) also gets a copy by Bcc.
 4. Rebuild the project in Container Manager, then send a test request from the website.
 
 At most 5 requests a day are accepted from one IP address. If the email fails, the request is still saved.
