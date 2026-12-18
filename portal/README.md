@@ -85,3 +85,21 @@ Design notes and printing advice: [`../certificates/README.md`](../certificates/
 Change files in `pb_public` (web page) or `pb_hooks` (server rules), or add a new file in `pb_migrations` (tables), then restart
 the project in Container Manager. Never edit or delete an applied migration. Change `PB_VERSION`
 in the Dockerfile and rebuild to update PocketBase; take a backup first.
+
+
+## Contact us form (student enquiries)
+
+The website's Contact us form posts to `https://portal.kpmemorialaward.com/api/enquiry`
+(`pb_hooks/enquiries.pb.js`). Each request is saved in the **Enquiries** tab and emailed to the alumni list.
+
+1. **Turnstile** (free spam test): Cloudflare > Turnstile > Add widget, hostname `www.kpmemorialaward.com`
+   (and `kpmemorialaward.com`), mode Managed. Put the **site key** in `CONTACT.turnstileSiteKey` in the
+   website's `index.html`; put the **secret key** in `TURNSTILE_SECRET` in Container Manager (never in git).
+2. **Access bypass for one path**: Zero Trust > Access > Applications > Add a self-hosted app
+   `portal.kpmemorialaward.com/api/enquiry` with one policy, action **Bypass**, include **Everyone**.
+   Everything else on the portal stays behind the sign-in.
+3. **Mail**: PocketBase admin > Settings > Mail: sender address and SMTP (e.g. Gmail `smtp.gmail.com`, port 587,
+   with an app password). Set `ENQUIRY_NOTIFY_TO` to the trustee list address (e.g. a Google Group).
+4. Rebuild the project in Container Manager, then send a test request from the website.
+
+At most 5 requests a day are accepted from one IP address. If the email fails, the request is still saved.

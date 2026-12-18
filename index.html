@@ -226,16 +226,25 @@ dialog img { display: block; max-width: 100%; max-height: 76vh; margin: 0 auto; 
 .timeline .label { color: var(--sage); }
 .timeline p { margin: 2px 0 0; }
 
-/* Support */
+/* Contact us */
 .support { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px 56px; align-items: start; }
 .give { background: var(--card); border: 1px solid var(--hair); border-radius: 8px; padding: 24px 26px; min-width: 0; display: grid; gap: 10px; box-shadow: 0 8px 26px var(--shadow); }
 .give .label { color: var(--sage); }
-.give .label + .give-rows { margin-bottom: 14px; }
-.give-rows { margin: 0; display: grid; border-top: 1px solid var(--hair); }
-.give-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--hair); min-width: 0; }
-.give-row dt { font-size: 14px; color: var(--ink-2); }
-.give-row dd { margin: 0; overflow-wrap: anywhere; min-width: 0; display: flex; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
-.give-row dd.tbd { color: var(--ink-2); font-style: italic; }
+.topics { margin: 0 0 16px; padding-left: 1.2em; }
+.topics li { margin: 2px 0; }
+.contact-form { gap: 14px; }
+.contact-form label { display: grid; gap: 5px; font-size: 14px; font-weight: 600; color: var(--ink-2); min-width: 0; }
+.contact-form input, .contact-form select, .contact-form textarea { font: 400 16px/1.4 var(--font-body); color: var(--ink); background: var(--bg); border: 1px solid var(--ink-2); border-radius: 6px; padding: 9px 11px; width: 100%; min-width: 0; box-sizing: border-box; }
+.contact-form textarea { resize: vertical; min-height: 120px; }
+.contact-form input:focus-visible, .contact-form select:focus-visible, .contact-form textarea:focus-visible { outline: 2px solid var(--sage); outline-offset: 1px; }
+.contact-form .field-row.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+.contact-form .check { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 14px; }
+.contact-form .check input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--sage); }
+.contact-form .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.contact-form .cta { justify-self: start; border: 0; cursor: pointer; font-family: var(--font-body); font-size: 16px; }
+.contact-form .cta[disabled] { opacity: 0.6; cursor: default; }
+.contact-form .ok { color: var(--sage); font-weight: 600; }
+.contact-form .bad { color: var(--runner); font-weight: 600; }
 .btn { font-family: var(--font-body); font-weight: 600; font-size: 13px; background: var(--sage); color: var(--on-accent); border: 0; border-radius: 5px; padding: 6px 12px; cursor: pointer; }
 .btn:hover { filter: brightness(1.08); }
 
@@ -253,6 +262,7 @@ footer { display: grid; gap: 20px; }
   .steps { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
+  .contact-form .field-row.two { grid-template-columns: minmax(0, 1fr); }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 40px 28px; }
   .plaques { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 20px; max-width: 380px; }
   .plaque { grid-row: auto; grid-template-rows: none; }
@@ -290,7 +300,7 @@ footer { display: grid; gap: 20px; }
       <a href="#selection">Selection</a>
       <a href="#nominations">Nominations</a>
       <a href="#journey">Timeline</a>
-      <a href="#support">Support the award</a>
+      <a href="#contact">Contact us</a>
     </nav>
   </div>
   <div class="kasavu"></div>
@@ -415,20 +425,42 @@ footer { display: grid; gap: 20px; }
     </ul>
   </section>
 
-  <section id="support">
-    <div class="head"><div><span class="label">Contributions</span><h2>Support the award</h2></div></div>
+  <section id="contact">
+    <div class="head"><div><span class="label">Students</span><h2>Contact us</h2></div></div>
     <div class="support">
       <div class="prose">
-        <p>The award is funded by the 2004–08 Mechanical Engineering alumni. Friends, classmates, faculty and well-wishers are welcome to contribute so that it continues for years to come.</p>
-        <p><strong>Give any amount</strong> you are comfortable with, by UPI or bank transfer. Every contribution helps recognise a deserving student.</p>
-        <p>After you pay, please share the transaction reference with the alumni team so your contribution can be recorded and acknowledged.</p>
+        <p>The Mechanical Engineering alumni of the 2004–08 batch work across industry, research and teaching, in India and abroad. Mechanical Engineering students at NSSCE can write to them for:</p>
+        <ul class="topics">
+          <li>guidance and mentoring</li>
+          <li>internships</li>
+          <li>careers and placements</li>
+          <li>higher studies and future growth</li>
+          <li>information</li>
+          <li>seminar or talk requests for your class or association</li>
+        </ul>
+        <p>Tell us a little about yourself and what you need. Your request goes to the alumni team, and one of us will reply by email.</p>
       </div>
-      <div class="give">
-        <div class="label">Pay by UPI</div>
-        <dl class="give-rows" id="upi-rows"></dl>
-        <div class="label">Pay by bank transfer</div>
-        <dl class="give-rows" id="bank-rows"></dl>
-      </div>
+      <form class="give contact-form" id="contact-form" novalidate>
+        <div class="field-row">
+          <label>Your name *<input name="name" autocomplete="name" maxlength="120" required></label>
+        </div>
+        <div class="field-row two">
+          <label>Semester *<select name="semester" required><option value=""></option><option>S1</option><option>S2</option><option>S3</option><option>S4</option><option>S5</option><option>S6</option><option>S7</option><option>S8</option><option>Graduated</option></select></label>
+          <label>Batch *<input name="batch" placeholder="e.g. 2023–27" maxlength="40" required></label>
+        </div>
+        <div class="field-row two">
+          <label>Email *<input type="email" name="email" autocomplete="email" maxlength="200" required></label>
+          <label>Phone / WhatsApp<input type="tel" name="phone" autocomplete="tel" maxlength="30"></label>
+        </div>
+        <label>What is it about? *<select name="category" required><option value=""></option><option>Guidance &amp; mentoring</option><option>Internship</option><option>Career &amp; placement</option><option>Higher studies &amp; growth</option><option>Information</option><option>Seminar or talk request</option><option>Other</option></select></label>
+        <label>Your interests<input name="interests" placeholder="e.g. design, thermal, robotics, EVs" maxlength="400"></label>
+        <label>Your request *<textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="check"><input type="checkbox" name="consent" required> I agree that the KP Memorial Award alumni team may keep these details and contact me about this request.</label>
+        <div id="ts-box"></div>
+        <button class="cta" type="submit" id="contact-send">Send request</button>
+        <p class="nom-note" id="contact-msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
   </section>
 
@@ -586,40 +618,47 @@ var NOMINATIONS = {
   }
 })();
 
-/* Contribution details: fill these in with the alumni's award account. Empty values show "To be added". */
-var UPI = [
-  ["UPI ID", ""],
-  ["Payee name", ""]
-];
-var BANK = [
-  ["Account name", ""],
-  ["Account number", ""],
-  ["IFSC", ""],
-  ["Bank and branch", ""]
-];
-function fillRows(id, rows) {
-  var dl = document.getElementById(id);
-  rows.forEach(function (r) {
-    var row = el("div", "give-row");
-    row.appendChild(el("dt", "", r[0]));
-    var dd = el("dd", r[1] ? "" : "tbd");
-    dd.appendChild(el("span", "", r[1] || "To be added"));
-    if (r[1]) {
-      var b = el("button", "btn", "Copy");
-      b.type = "button";
-      b.addEventListener("click", function () {
-        var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1500); };
-        var fallback = function () { try { var s = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(dd.firstChild); s.removeAllRanges(); s.addRange(rg); } catch (e) {} };
-        try { navigator.clipboard.writeText(r[1]).then(done, fallback); } catch (e) { fallback(); }
-      });
-      dd.appendChild(b);
-    }
-    row.appendChild(dd);
-    dl.appendChild(row);
+/* Contact us form. Requests are saved in the trustee portal (Enquiries) and emailed to the alumni list.
+   turnstileSiteKey: the site key of the Cloudflare Turnstile widget (spam test). While it is empty the form is switched off. */
+var CONTACT = {
+  endpoint: "https://portal.kpmemorialaward.com/api/enquiry",
+  turnstileSiteKey: ""
+};
+(function () {
+  var form = document.getElementById("contact-form"), msg = document.getElementById("contact-msg"), send = document.getElementById("contact-send");
+  var say = function (text, cls) { msg.textContent = text; msg.className = "nom-note " + (cls || ""); };
+  var tsWidget = null;
+  if (!CONTACT.turnstileSiteKey) {
+    Array.prototype.forEach.call(form.elements, function (x) { x.disabled = true; });
+    say("The form opens soon.");
+    return;
+  }
+  window.kpTurnstileReady = function () {
+    tsWidget = window.turnstile.render("#ts-box", { sitekey: CONTACT.turnstileSiteKey, size: "flexible", theme: "auto" });
+  };
+  var sc = document.createElement("script");
+  sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=kpTurnstileReady";
+  sc.async = true; sc.defer = true;
+  document.head.appendChild(sc);
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (!form.checkValidity()) { form.reportValidity(); say("Please fill in every field marked *.", "bad"); return; }
+    var token = window.turnstile && tsWidget !== null ? window.turnstile.getResponse(tsWidget) : "";
+    if (!token) { say("Please wait for the spam check below the form to finish, then send again.", "bad"); return; }
+    var f = form.elements, body = { token: token, consent: f.consent.checked };
+    ["name", "semester", "batch", "email", "phone", "category", "interests", "message", "website"].forEach(function (k) { body[k] = f[k].value; });
+    send.disabled = true; say("Sending…");
+    fetch(CONTACT.endpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok) { form.reset(); say("Thank you. Your request has reached the alumni team, and one of us will reply by email.", "ok"); }
+        else say((res.d && res.d.message) || "Your request couldn't be sent. Please try again later.", "bad");
+      })
+      .catch(function () { say("Your request couldn't be sent right now. Please try again later.", "bad"); })
+      .then(function () { send.disabled = false; try { window.turnstile.reset(tsWidget); } catch (e) {} });
   });
-}
-fillRows("upi-rows", UPI);
-fillRows("bank-rows", BANK);
+})();
 
 /* Menu */
 var btn = document.getElementById("menu-btn");
