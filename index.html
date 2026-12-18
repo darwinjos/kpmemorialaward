@@ -306,7 +306,7 @@ footer { display: grid; gap: 20px; }
       <p class="batch">Mechanical Engineering 2004–08 Batch, NSSCE</p>
       <div class="kasavu" aria-hidden="true"></div>
       <p class="lede">Two deserving Mechanical Engineering students are honoured at each ceremony: the High Flyer Award for excellence in academics and the High Runner Award for excellence in extra-curriculars. Each award carries <strong>₹20,000</strong>, a certificate and a crystal trophy.</p>
-      <div class="next"><span class="label">Next ceremony</span><span>December 2026 · Mechanical Engineering Department, NSSCE</span></div>
+      <div class="next"><span class="label">Latest ceremony</span><span>18 December 2026 · Mechanical Engineering Department, NSSCE</span></div>
     </div>
   </div>
 
@@ -369,7 +369,7 @@ footer { display: grid; gap: 20px; }
   <section id="gallery">
     <div class="head"><div><span class="label">From the ceremonies</span><h2>Image gallery</h2></div></div>
     <div class="gallery" id="gallery-grid"></div>
-    <p class="gallery-note">Photographs from the December 2026 ceremony will be added here.</p>
+    <p class="gallery-note">More photographs from the December 2026 ceremony will be added here.</p>
   </section>
 
   <section id="selection">
@@ -412,7 +412,7 @@ footer { display: grid; gap: 20px; }
       <li><div class="label">8 July 2023</div><p>The award is introduced at the batch reunion, with the Principal's consent.</p></li>
       <li><div class="label">5 December 2023</div><p>The first High Flyer and High Runner awards are presented at NSSCE, Palakkad.</p></li>
       <li><div class="label">17 December 2024</div><p>The second ceremony, with Certificates of Scholarship presented by the alumni.</p></li>
-      <li class="next-up"><div class="label">December 2026</div><p>The next ceremony is planned. The department will identify two students from the S5 and S7 classes.</p></li>
+      <li><div class="label">18 December 2026</div><p>The third ceremony. Abhijith Vasudevan receives the High Flyer Award and Savio Stephen the High Runner Award.</p></li>
     </ul>
   </section>
 
@@ -458,6 +458,8 @@ footer { display: grid; gap: 20px; }
    { year: 2026, src: "img/file.jpg", caption: "text" }; add fit: "contain" to show a photo uncropped.
    While the list is empty, the gallery shows placeholder frames. */
 var PHOTOS = [
+  { year: 2026, src: "img/2026-high-flyer-trophy.jpg", caption: "The 2026 High Flyer Award trophy, presented to Abhijith Vasudevan", fit: "contain" },
+  { year: 2026, src: "img/2026-high-runner-trophy.jpg", caption: "The 2026 High Runner Award trophy, presented to Savio Stephen", fit: "contain" },
   { year: 2024, src: "img/2024-recipients-group.jpg", caption: "The 2024 award recipients with their certificates and crystal trophies, together with faculty and alumni of the 2004–08 batch", wide: true },
   { year: 2023, src: "img/2023-ceremony-group.jpg", caption: "The first KP Memorial Award ceremony, with the 2023 recipients, students, faculty and alumni of the 2004–08 batch", wide: true },
   { year: 2023, src: "img/2023-award-launch.jpg", caption: "Launch of the KP Memorial Award at the 2004–08 batch alumni reunion, 8 July 2023, Cochin", wide: true }
@@ -465,8 +467,8 @@ var PHOTOS = [
 var PLACEHOLDERS = 0;   /* empty frames shown until photos are added */
 
 var AWARDS = [
-  { year: 2026, session: "2026–27", open: true, date: "December 2026 (planned)", venue: "Mechanical Engineering Department, NSSCE",
-    flyer: null, runner: null, empty: "To be announced after selection" },
+  { year: 2026, session: "2026–27", date: "18 December 2026", venue: "Mechanical Engineering Department, NSSCE",
+    flyer: "Abhijith Vasudevan", runner: "Savio Stephen", ref: "Ref. KP2026HF01 · KP2026HR01" },
   { year: 2024, session: "2024–25", date: "17 December 2024", venue: "Seminar Hall, Mechanical Engineering Department",
     flyer: "Sathyajith Narayanan", runner: "Sarath Chandran R", ref: "Ref. KP2024HF01 · KP2024HR01" },
   { year: 2023, session: "2023–24", date: "5 December 2023", venue: "Seminar Hall, Mechanical Engineering Department",
