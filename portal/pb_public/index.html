@@ -241,7 +241,7 @@ const SECTIONS = {
     label: "Enquiries", collection: "enquiries", sort: "-created",
     roles: ["admin", "trustee", "council"], write: [],
     note: "Requests from students through the website's Contact us form, newest first. Each one is also emailed to the alumni list; reply to that email to answer the student. Only an admin changes the status or deletes an enquiry.",
-    columns: ["created", "category", "name", "semester", "batch", "email", "phone", "interests", "message", "status", "handled_by"],
+    columns: ["created", "category", "name", "semester", "batch", "email", "phone", "interests", "message", "status", "handled_by", "notified"],
     fields: [
       ["status", "select", { options: ["New", "In progress", "Answered", "Closed"], required: true }],
       ["handled_by", "text", { label: "Handled by (alumnus)" }],
@@ -392,6 +392,7 @@ function cell(s, r, c) {
     return `<td><a href="certificate.html?id=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${esc(v)}</a>${r.certificate_cancelled ? ` <span class="pill" style="background:#f4e3dc;color:var(--runner)">cancelled</span>` : ""}${canCancel ? ` <button class="ghost" style="padding:1px 7px;font-size:12px" data-cancel="${r.id}">Cancel</button>` : ""}</td>`;
   }
   if (c === "created") return `<td>${day(v)}</td>`;
+  if (c === "notified") return `<td>${v ? "Sent" : `<span class="pill" style="background:#f4e3dc;color:var(--runner)">not sent</span>`}</td>`;
   if (c === "amount") return `<td class="num">${v ? rupees(v) : ""}</td>`;
   if (def && def[1] === "date") return `<td>${day(v)}</td>`;
   if (def && def[1] === "bool") return `<td>${v ? "Yes" : ""}</td>`;

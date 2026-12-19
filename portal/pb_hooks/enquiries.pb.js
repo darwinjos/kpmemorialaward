@@ -100,9 +100,13 @@ routerAdd("POST", "/api/enquiry", (e) => {
       }));
       rec.set("notified", true);
       e.app.save(rec);
+      console.log("enquiry " + rec.id + ": alert emailed to " + to.length + " address(es), " + bcc.length + " trustee(s) by Bcc");
     } catch (err) {
       e.app.logger().error("enquiry email failed", "error", String(err), "id", rec.id);
+      console.log("enquiry " + rec.id + ": ALERT EMAIL FAILED: " + String(err));
     }
+  } else {
+    console.log("enquiry " + rec.id + ": no alert sent, ENQUIRY_NOTIFY_TO is not set");
   }
 
   return e.json(200, { ok: true });
